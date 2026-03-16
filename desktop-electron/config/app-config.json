@@ -1,0 +1,17 @@
+{
+  "appName": "Kambar",
+  "backendOrigin": "https://185.129.48.238",
+  "desktopChrome": {
+    "enabled": true,
+    "floating": true
+  },
+  "window": {
+    "width": 1520,
+    "height": 980,
+    "minWidth": 1180,
+    "minHeight": 760
+  },
+  "urls": {
+    "development": "http://127.0.0.1:5173"
+  }
+}

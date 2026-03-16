@@ -1,0 +1,57 @@
+{
+  "name": "kambar-desktop-shell",
+  "version": "0.1.0",
+  "description": "Electron desktop shell for Kambar",
+  "private": true,
+  "main": "electron/main.cjs",
+  "author": "Kambar",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prepare:renderer": "npm --prefix frontend-app install && npm --prefix frontend-app run build && npm run sync:frontend",
+    "start": "npm run prepare:renderer && electron .",
+    "dev": "npm run prepare:renderer && electron .",
+    "pack": "electron-builder --dir",
+    "dist:win": "npm run prepare:renderer && electron-builder --win nsis portable",
+    "sync:frontend": "node scripts/sync-frontend.cjs"
+  },
+  "build": {
+    "appId": "com.kambar.desktop",
+    "productName": "Kambar",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "config/**/*",
+      "build/**/*",
+      "renderer-dist/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
+    "asar": true,
+    "artifactName": "Kambar-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "http-proxy-middleware": "^3.0.3"
+  },
+  "devDependencies": {
+    "electron": "^30.5.1",
+    "electron-builder": "^24.13.3"
+  }
+}

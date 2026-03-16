@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: file:; style-src 'unsafe-inline' 'self';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kambar</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Noto Sans", "Manrope", system-ui, sans-serif;
+        color: #f3f4ff;
+        background:
+          radial-gradient(circle at top left, rgba(86, 228, 255, 0.14), transparent 34%),
+          radial-gradient(circle at top right, rgba(124, 110, 255, 0.18), transparent 36%),
+          linear-gradient(180deg, #0b0c11 0%, #13141b 100%);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .shell {
+        position: relative;
+        width: min(92vw, 420px);
+        padding: 34px 30px 28px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: linear-gradient(180deg, rgba(31, 32, 38, 0.94), rgba(24, 25, 31, 0.97));
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(18px);
+      }
+
+      .logo-wrap {
+        display: flex;
+        width: 74px;
+        height: 74px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(71, 74, 92, 0.94), rgba(52, 54, 67, 0.95));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3), 0 0 22px rgba(86, 228, 255, 0.12);
+      }
+
+      .logo-wrap img {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+
+      .eyebrow {
+        margin: 18px 0 10px;
+        font-size: 11px;
+        line-height: 1;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(229, 232, 255, 0.38);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 32px;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+      }
+
+      p {
+        margin: 12px 0 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: rgba(229, 232, 255, 0.7);
+      }
+
+      .progress {
+        margin-top: 22px;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .progress::before {
+        content: "";
+        display: block;
+        height: 100%;
+        width: 42%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #69ddff, #8b7bff);
+        box-shadow: 0 0 18px rgba(105, 221, 255, 0.32);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: translateX(-16%);
+          opacity: 0.74;
+        }
+        50% {
+          transform: translateX(86%);
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(180%);
+          opacity: 0.74;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="logo-wrap">
+        <img src="../build/icon.png" alt="Kambar" />
+      </div>
+      <div class="eyebrow">Desktop</div>
+      <h1>Kambar</h1>
+      <p>Запускаем аккуратную desktop-оболочку поверх вашего привычного интерфейса.</p>
+      <div class="progress"></div>
+    </div>
+  </body>
+</html>

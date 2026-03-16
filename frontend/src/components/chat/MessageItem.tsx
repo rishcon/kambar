@@ -1,0 +1,507 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { format } from "date-fns";
+import { Edit2, Trash2, Reply, Smile, Download, X, Expand, FileText } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/utils/cn";
+import { formatFileSize } from "@/utils/format";
+import { tokenizeMentions } from "@/utils/mentions";
+import { messagesApi } from "@/api/messages";
+import { useAuthStore } from "@/store/authStore";
+import { useChatStore } from "@/store/chatStore";
+import type { Message, MessageAttachment } from "@/types/models";
+import { EmojiPicker } from "./EmojiPicker";
+
+interface MessageItemProps {
+  message: Message;
+  showHeader: boolean;
+  onReply?: (message: Message) => void;
+}
+
+function isGifUrl(content: string): boolean {
+  try {
+    const url = new URL(content.trim());
+    return (
+      (url.hostname.includes("giphy.com") || url.hostname.includes("media.giphy.com")) &&
+      (url.pathname.endsWith(".gif") || url.pathname.includes("giphy.gif"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+const LINK_RE = /(?:https?:\/\/|www\.)[^\s<]+/gi;
+const TRAILING_PUNCTUATION_RE = /[),.!?:;"'\]]+$/;
+
+function normalizeLinkUrl(value: string) {
+  return value.startsWith("http://") || value.startsWith("https://") ? value : `https://${value}`;
+}
+
+function splitTextWithLinks(text: string) {
+  const parts: Array<{ type: "text" | "link"; value: string; href?: string }> = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(LINK_RE)) {
+    const raw = match[0];
+    const start = match.index ?? 0;
+    const trimmed = raw.replace(TRAILING_PUNCTUATION_RE, "");
+    const suffix = raw.slice(trimmed.length);
+
+    if (start > lastIndex) {
+      parts.push({ type: "text", value: text.slice(lastIndex, start) });
+    }
+
+    if (trimmed) {
+      parts.push({ type: "link", value: trimmed, href: normalizeLinkUrl(trimmed) });
+    }
+
+    if (suffix) {
+      parts.push({ type: "text", value: suffix });
+    }
+
+    lastIndex = start + raw.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push({ type: "text", value: text.slice(lastIndex) });
+  }
+
+  return parts;
+}
+
+export function MessageItem({ message, showHeader, onReply }: MessageItemProps) {
+  const { user } = useAuthStore();
+  const { updateMessage, deleteMessage: storeDelete, activeRoomId, messages } = useChatStore();
+  const [editing, setEditing] = useState(false);
+  const [editContent, setEditContent] = useState(message.content || "");
+  const [hover, setHover] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; name: string } | null>(null);
+  const [showReactionPicker, setShowReactionPicker] = useState(false);
+  const reactionButtonRef = useRef<HTMLButtonElement>(null);
+
+  const isOwn = user?.id === message.author.id;
+  const isDeleted = message.is_deleted;
+  const timeStr = format(new Date(message.created_at), "HH:mm");
+  const repliedMessage = useMemo(
+    () => (message.reply_to_id ? (messages[message.room_id] || []).find((item) => item.id === message.reply_to_id) ?? null : null),
+    [message.reply_to_id, message.room_id, messages],
+  );
+  const repliedPreview = useMemo(() => getReplyPreview(repliedMessage), [repliedMessage]);
+
+  const handleEdit = async () => {
+    if (!activeRoomId || !editContent.trim()) return;
+    try {
+      const updated = await messagesApi.editMessage(activeRoomId, message.id, editContent.trim());
+      updateMessage(updated);
+      setEditing(false);
+    } catch {
+      toast.error("Не удалось изменить");
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!activeRoomId) return;
+    try {
+      await messagesApi.deleteMessage(activeRoomId, message.id);
+      storeDelete(message.id, message.room_id);
+    } catch {
+      toast.error("Не удалось удалить");
+    }
+  };
+
+  const handleReaction = async (emoji: string) => {
+    if (!activeRoomId) return;
+    const existing = message.reactions.find((r) => r.emoji === emoji);
+    try {
+      if (existing?.user_reacted) await messagesApi.removeReaction(activeRoomId, message.id, emoji);
+      else await messagesApi.addReaction(activeRoomId, message.id, emoji);
+      setShowReactionPicker(false);
+    } catch {
+      toast.error("Ошибка");
+    }
+  };
+
+  const hasAttachments = message.attachments.length > 0;
+  const shouldShowText = !!message.content && (!hasAttachments || message.content.trim().length > 0);
+
+  if (isDeleted) {
+    return (
+      <div className={cn("flex px-4 md:px-6", showHeader ? "mt-6" : "mt-1", isOwn ? "justify-end" : "pl-14")}>
+        <p className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm italic text-white/40">
+          Сообщение удалено
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div
+        className={cn(
+          "group relative flex gap-3 px-4 md:px-6",
+          showHeader ? "mt-6" : "mt-1",
+          isOwn ? "flex-row-reverse items-end" : "items-end",
+        )}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+      >
+        {!isOwn && (
+          <div className="w-10 flex-shrink-0 self-end">
+            {showHeader ? (
+              <div className="message-avatar-shell">
+                {message.author.avatar_url ? (
+                  <img src={message.author.avatar_url} alt="" className="w-full h-full object-cover rounded-[16px]" />
+                ) : (
+                  <span>{message.author.nickname.slice(0, 2).toUpperCase()}</span>
+                )}
+              </div>
+            ) : (
+              <span className="block w-10 text-center text-[10px] font-medium leading-10 text-white/25" style={{ opacity: hover ? 1 : 0, transition: "opacity 0.15s" }}>
+                {timeStr}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className={cn("flex flex-col min-w-0", isOwn ? "items-end" : "items-start")} style={{ maxWidth: "min(72%, 560px)" }}>
+          {!isOwn && showHeader && (
+            <div className="mb-1.5 flex items-center gap-2 px-1">
+              <span className="text-[15px] font-bold text-white/95">{message.author.nickname}</span>
+              <span className="text-[11px] text-white/30">{timeStr}</span>
+            </div>
+          )}
+
+          {message.reply_to_id && (
+            <div className="message-replied-chip">
+              <Reply className="w-3 h-3 flex-shrink-0" />
+              <div className="message-replied-chip__body">
+                <span className="message-replied-chip__author">
+                  {repliedMessage?.author.nickname || "Сообщение"}
+                </span>
+                <span className="message-replied-chip__text">{repliedPreview}</span>
+              </div>
+            </div>
+          )}
+
+          <div className={cn("message-bubble", isOwn ? "message-bubble--own" : "message-bubble--other")}>
+            {editing ? (
+              <div className="flex min-w-[220px] flex-col gap-2">
+                <textarea
+                  value={editContent}
+                  onChange={(e) => setEditContent(e.target.value)}
+                  autoFocus
+                  rows={3}
+                  className="resize-none rounded-2xl border border-white/15 bg-white/10 p-3 text-sm text-white outline-none"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleEdit();
+                    }
+                    if (e.key === "Escape") setEditing(false);
+                  }}
+                />
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setEditing(false)} className="btn btn-secondary btn-sm">Отмена</button>
+                  <button onClick={handleEdit} className="btn btn-primary btn-sm">Сохранить</button>
+                </div>
+              </div>
+            ) : message.content && isGifUrl(message.content) ? (
+              <img
+                src={message.content}
+                alt="GIF"
+                className="block max-h-[220px] max-w-[280px] cursor-pointer rounded-2xl transition-opacity hover:opacity-90"
+                onClick={() => setLightboxImage({ src: message.content!, name: "GIF" })}
+              />
+            ) : (
+              shouldShowText && <p className="message-bubble__text">{renderMessageContent(message.content ?? "")}</p>
+            )}
+
+            {message.attachments.map((att) => (
+              <Attachment key={att.id} attachment={att} onOpenImage={(src, name) => setLightboxImage({ src, name })} />
+            ))}
+
+            <div className="message-bubble__meta">
+              {message.is_edited && <span>изм.</span>}
+              <span>{timeStr}</span>
+            </div>
+          </div>
+
+          {message.reactions.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {message.reactions.map((r) => (
+                <button
+                  key={r.emoji}
+                  onClick={() => handleReaction(r.emoji)}
+                  className="rounded-full border px-2.5 py-1 text-xs font-semibold transition-all"
+                  style={{
+                    background: r.user_reacted ? "rgba(90, 219, 255, 0.16)" : "rgba(255,255,255,0.05)",
+                    borderColor: r.user_reacted ? "rgba(90, 219, 255, 0.22)" : "rgba(255,255,255,0.08)",
+                    color: r.user_reacted ? "#8de6ff" : "rgba(255,255,255,0.72)",
+                  }}
+                >
+                  <span className="mr-1 text-[13px]">{r.emoji}</span>
+                  <span>{r.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div
+          className={cn(
+            "message-tools absolute top-0 flex items-center gap-1 rounded-2xl px-1.5 py-1",
+            isOwn ? "left-4 md:left-6" : "right-4 md:right-6",
+          )}
+          style={{
+            opacity: hover || showReactionPicker ? 1 : 0,
+            pointerEvents: hover || showReactionPicker ? "auto" : "none",
+          }}
+        >
+          {onReply && (
+            <MiniAction title="Ответить" onClick={() => onReply(message)}>
+              <Reply className="w-3.5 h-3.5" />
+            </MiniAction>
+          )}
+          <div className="relative">
+            <MiniAction buttonRef={reactionButtonRef} title="Реакция" onClick={() => setShowReactionPicker((value) => !value)}>
+              <Smile className="w-3.5 h-3.5" />
+            </MiniAction>
+            {showReactionPicker && (
+              <EmojiPicker
+                anchorRef={reactionButtonRef}
+                onSelect={handleReaction}
+                onClose={() => setShowReactionPicker(false)}
+              />
+            )}
+          </div>
+          {isOwn && !editing && !hasAttachments && (
+            <MiniAction title="Редактировать" onClick={() => setEditing(true)}>
+              <Edit2 className="w-3.5 h-3.5" />
+            </MiniAction>
+          )}
+          {isOwn && (
+            <MiniAction title="Удалить" onClick={handleDelete} danger>
+              <Trash2 className="w-3.5 h-3.5" />
+            </MiniAction>
+          )}
+        </div>
+      </div>
+
+      {lightboxImage && (
+        <ImageLightbox
+          src={lightboxImage.src}
+          name={lightboxImage.name}
+          onClose={() => setLightboxImage(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function getReplyPreview(message: Message | null) {
+  if (!message) return "Исходное сообщение не найдено";
+  if (message.is_deleted) return "Сообщение удалено";
+  if (message.content?.trim()) return message.content.trim();
+
+  const firstAttachment = message.attachments[0];
+  if (!firstAttachment) return "Сообщение без текста";
+
+  if (firstAttachment.content_type?.startsWith("image/")) return "Фотография";
+  if (firstAttachment.content_type?.startsWith("video/")) return "Видео";
+  if (firstAttachment.content_type?.startsWith("audio/")) return "Аудио";
+
+  return firstAttachment.filename || "Файл";
+}
+
+function renderMessageContent(content: string) {
+  return tokenizeMentions(content).map((token, index) => {
+    if (token.type === "mention") {
+      return (
+        <span key={`${token.value}-${index}`} className="message-mention">
+          {token.value}
+        </span>
+      );
+    }
+
+    return splitTextWithLinks(token.value).map((part, partIndex) => (
+      part.type === "link" ? (
+        <a
+          key={`${index}-${partIndex}-${part.value}`}
+          href={part.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="message-link"
+        >
+          {part.value}
+        </a>
+      ) : (
+        <span key={`${index}-${partIndex}-${part.value}`}>{part.value}</span>
+      )
+    ));
+  });
+}
+
+function MiniAction({
+  children,
+  onClick,
+  title,
+  danger,
+  buttonRef,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  title: string;
+  danger?: boolean;
+  buttonRef?: React.RefObject<HTMLButtonElement | null>;
+}) {
+  return (
+    <button
+      ref={buttonRef}
+      onClick={onClick}
+      title={title}
+      className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-[#1f2231]/90 text-white/70 backdrop-blur-md transition-all hover:-translate-y-px hover:text-white"
+      style={danger ? { color: "#ff8f97" } : undefined}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Attachment({
+  attachment,
+  onOpenImage,
+}: {
+  attachment: MessageAttachment;
+  onOpenImage: (src: string, name: string) => void;
+}) {
+  const isImage = attachment.content_type?.startsWith("image/");
+  const isVideo = attachment.content_type?.startsWith("video/");
+  const isAudio = attachment.content_type?.startsWith("audio/");
+  const extension = attachment.filename.includes(".")
+    ? attachment.filename.split(".").pop()?.toUpperCase()
+    : null;
+
+  if (isImage) {
+    return (
+      <button
+        type="button"
+        onClick={() => onOpenImage(attachment.url, attachment.filename)}
+        className="group/image relative mt-2 block overflow-hidden rounded-2xl border border-white/10"
+      >
+        <img
+          src={attachment.url}
+          alt={attachment.filename}
+          className="block max-h-[300px] max-w-[340px] object-cover transition-transform duration-200 group-hover/image:scale-[1.01]"
+        />
+        <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-200 group-hover/image:bg-black/18">
+          <span className="rounded-full border border-white/16 bg-black/40 p-2 text-white opacity-0 transition-opacity duration-200 group-hover/image:opacity-100">
+            <Expand className="h-4 w-4" />
+          </span>
+        </div>
+      </button>
+    );
+  }
+
+  if (isVideo) {
+    return (
+      <video controls className="mt-2 max-h-[280px] max-w-[340px] rounded-2xl border border-white/10">
+        <source src={attachment.url} type={attachment.content_type || undefined} />
+      </video>
+    );
+  }
+
+  if (isAudio) {
+    return <audio controls className="mt-2 w-[280px] max-w-full" src={attachment.url} />;
+  }
+
+  return (
+    <a
+      href={attachment.url}
+      target="_blank"
+      rel="noreferrer"
+      download={attachment.filename}
+      className="mt-2 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left transition-all hover:bg-white/10"
+    >
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white/80">
+        <FileText className="w-4 h-4" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-white/90">Скачать файл</p>
+        <p className="text-xs text-white/45">
+          {[extension, formatFileSize(attachment.size_bytes ?? 0)].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+      <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/6 text-white/72">
+        <Download className="w-4 h-4" />
+      </div>
+    </a>
+  );
+}
+
+function ImageLightbox({ src, name, onClose }: { src: string; name: string; onClose: () => void }) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[99999] flex items-center justify-center bg-[rgba(5,7,14,0.86)] px-4 backdrop-blur-xl"
+      onClick={onClose}
+    >
+      <div className="relative w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+          <a
+            href={src}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/12 bg-[rgba(31,34,49,0.9)] text-white/88 backdrop-blur-md transition-colors hover:bg-[rgba(45,49,66,0.96)]"
+            title="Открыть отдельно"
+          >
+            <Expand className="h-4 w-4" />
+          </a>
+          <a
+            href={src}
+            download={name}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-10 items-center gap-2 rounded-2xl border border-white/12 bg-[rgba(31,34,49,0.9)] px-4 text-sm font-medium text-white/88 backdrop-blur-md transition-colors hover:bg-[rgba(45,49,66,0.96)]"
+            title="Скачать"
+          >
+            <Download className="h-4 w-4" />
+            <span className="hidden sm:inline">Скачать</span>
+          </a>
+          <button
+            onClick={onClose}
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/12 bg-[rgba(31,34,49,0.9)] text-white/88 backdrop-blur-md transition-colors hover:bg-[rgba(45,49,66,0.96)]"
+            title="Закрыть"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="overflow-hidden rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(31,34,49,0.92),rgba(17,18,27,0.96))] shadow-[0_30px_80px_rgba(0,0,0,0.42)]">
+          <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white/92">Изображение</p>
+              <p className="truncate text-xs text-white/45">{name}</p>
+            </div>
+          </div>
+          <div className="flex max-h-[82vh] items-center justify-center p-3 sm:p-5">
+            <img
+              src={src}
+              alt={name}
+              className="max-h-[76vh] w-auto max-w-full rounded-[22px] object-contain"
+            />
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
