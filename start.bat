@@ -1,12 +1,31 @@
 @echo off
+chcp 65001 >nul
 echo ==========================================
-echo   Kambar — Starting Development Environment
+echo   Kambar -- Запуск
 echo ==========================================
 
-cd /d %~dp0
+cd /d "%~dp0"
+
+REM Если venv или .env нет -- значит setup.bat ещё не запускали
+if not exist "backend\venv" (
+    echo.
+    echo  ВНИМАНИЕ: Проект не установлен!
+    echo  Сначала запусти setup.bat (только один раз).
+    echo.
+    pause
+    exit /b 1
+)
+if not exist ".env" (
+    echo.
+    echo  ВНИМАНИЕ: Файл .env не найден!
+    echo  Сначала запусти setup.bat (только один раз).
+    echo.
+    pause
+    exit /b 1
+)
 
 echo.
-echo [1/5] Starting databases (PostgreSQL on 5433, Redis, MinIO)...
+echo [1/5] Запускаю базы данных (PostgreSQL, Redis, MinIO)...
 REM Stop Docker backend in case it was left running (would conflict on port 8000)
 docker compose stop backend >nul 2>&1
 docker compose up -d postgres redis minio
