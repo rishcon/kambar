@@ -1,7 +1,9 @@
-FROM node:20-alpine
+FROM node:20-slim
 
 # mediasoup requires build tools
-RUN apk add --no-cache python3 py3-pip make g++ linux-headers
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip make g++ && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
