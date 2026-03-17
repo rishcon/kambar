@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, AlertCircle, UserX, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, UserX } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { useAuthStore } from "@/store/authStore";
 import { getApiError } from "@/api/client";
-import { DesktopDownloadEntry } from "@/components/ui/DesktopDownloadModal";
+import { AuthShell } from "@/components/auth/AuthShell";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -31,100 +31,69 @@ export function LoginPage() {
   };
 
   const canSubmit = email.trim() && password.length >= 1;
+  const looksLikeCredentialError =
+    error.toLowerCase().includes("не найден") || error.toLowerCase().includes("неверный");
 
   return (
-    <div className="auth-kambar-shell auth-kambar-shell--simple">
-      <div className="auth-kambar-shell__orb auth-kambar-shell__orb--left" />
-      <div className="auth-kambar-shell__orb auth-kambar-shell__orb--right" />
-      <div className="auth-kambar-shell__grid" />
-      <div className="auth-download-entry-wrap">
-        <DesktopDownloadEntry />
-      </div>
-
-      <div className="auth-kambar-simple-card animate-scale-in">
-        <Link
-          to="/"
-          className="flex items-center gap-1.5 text-sm text-white/40 hover:text-white/80 transition-colors mb-4 w-fit"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          На главную
-        </Link>
-
-        <div className="auth-kambar-simple-brand">
-          <div className="auth-kambar-brand__logo auth-kambar-brand__logo--small">
-            <img
-              src="/logo.png"
-              alt="Kambar"
-              className="h-7 w-7 object-contain"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-                (e.currentTarget.parentElement as HTMLElement).innerHTML = '<span style="font-size:20px;font-weight:900;color:#fff">K</span>';
-              }}
-            />
-          </div>
+    <AuthShell
+      title="С возвращением"
+      description="Введите данные аккаунта, чтобы продолжить общение и быстро вернуться в свои комнаты."
+    >
+      <form onSubmit={handleSubmit} className="auth-steppe-form">
+        <div className="auth-kambar-field">
+          <label>Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="auth-kambar-input"
+            placeholder="you@example.com"
+            autoComplete="email"
+            autoFocus
+          />
         </div>
 
-        <div className="auth-kambar-card__header auth-kambar-card__header--centered">
-          <h2>С возвращением</h2>
-          <p>Введите данные аккаунта, чтобы продолжить.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="auth-kambar-form">
-          <div className="auth-kambar-field">
-            <label>Email</label>
+        <div className="auth-kambar-field">
+          <label>Пароль</label>
+          <div className="auth-kambar-password-wrap">
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="auth-kambar-input"
-              placeholder="you@example.com"
-              autoComplete="email"
-              autoFocus
+              type={showPw ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="auth-kambar-input auth-kambar-input--password"
+              placeholder="Введите пароль"
+              autoComplete="current-password"
             />
+            <button
+              type="button"
+              onClick={() => setShowPw((v) => !v)}
+              className="auth-kambar-password-toggle"
+              title={showPw ? "Скрыть пароль" : "Показать пароль"}
+            >
+              {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
+        </div>
 
-          <div className="auth-kambar-field">
-            <label>Пароль</label>
-            <div className="auth-kambar-password-wrap">
-              <input
-                type={showPw ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="auth-kambar-input auth-kambar-input--password"
-                placeholder="Введите пароль"
-                autoComplete="current-password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw((v) => !v)}
-                className="auth-kambar-password-toggle"
-                title={showPw ? "Скрыть пароль" : "Показать пароль"}
-              >
-                {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+        {error && (
+          <div className="auth-kambar-error">
+            {looksLikeCredentialError ? (
+              <UserX className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            ) : (
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            )}
+            <p>{error}</p>
           </div>
+        )}
 
-          {error && (
-            <div className="auth-kambar-error">
-              {error.includes("не найден") || error.includes("Неверный") ? (
-                <UserX className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              ) : (
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              )}
-              <p>{error}</p>
-            </div>
-          )}
+        <button type="submit" disabled={!canSubmit || loading} className="auth-kambar-submit">
+          {loading ? "Входим..." : "Войти"}
+        </button>
 
-          <button type="submit" disabled={!canSubmit || loading} className="auth-kambar-submit">
-            {loading ? "Входим..." : "Войти"}
-          </button>
-
-          <p className="auth-kambar-switch auth-kambar-switch--centered">
-            Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
-          </p>
-        </form>
-      </div>
-    </div>
+        <p className="auth-kambar-switch">
+          Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }

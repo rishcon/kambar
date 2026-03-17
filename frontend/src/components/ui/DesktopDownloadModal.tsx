@@ -55,7 +55,7 @@ function DesktopDownloadModal({ onClose }: { onClose: () => void }) {
             <p className="auth-download-modal__eyebrow">Desktop</p>
             <h3 className="auth-download-modal__title">Скачать Kambar</h3>
             <p className="auth-download-modal__text">
-              Выберите платформу. Сейчас готова Windows-версия, macOS и Linux добавим позже.
+              Выберите платформу. Сейчас готова Windows-версия, а macOS и Linux добавим позже.
             </p>
           </div>
           <button type="button" onClick={onClose} className="btn-icon" title="Закрыть">
@@ -101,7 +101,6 @@ function DesktopDownloadModal({ onClose }: { onClose: () => void }) {
             </span>
           </button>
         </div>
-
       </div>
     </div>,
     document.body,
