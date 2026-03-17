@@ -114,7 +114,35 @@ async def list_requests(
     return out
 
 
-@router.post("/request", status_code=status.HTTP_201_CREATED)
+@router.get("/of/{user_id}", response_model=list[UserPublic])
+async def list_user_friends(
+    user_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return public list of accepted friends for any user (used for mutual friends)."""
+    result = await db.execute(
+        select(Friendship)
+        .options(
+            selectinload(Friendship.requester),
+            selectinload(Friendship.addressee),
+        )
+        .where(
+            or_(
+                Friendship.requester_id == user_id,
+                Friendship.addressee_id == user_id,
+            ),
+            Friendship.status == "accepted",
+        )
+    )
+    friendships = result.scalars().all()
+    friends = []
+    for f in friendships:
+        friend = f.addressee if f.requester_id == user_id else f.requester
+        friends.append(_user_to_public(friend))
+    return friends
+
+
 async def send_request(
     body: SendRequestBody,
     current_user: User = Depends(get_current_user),

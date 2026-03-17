@@ -18,7 +18,7 @@ REM  ШАГ 1 -- Проверка Docker Desktop
 REM ================================================================
 echo  [1/6] Проверяю Docker Desktop...
 
-docker info >nul 2>&1
+docker ps >nul 2>&1
 if %errorlevel% neq 0 (
     echo.
     echo  ОШИБКА: Docker Desktop не запущен или не установлен!
@@ -187,7 +187,7 @@ echo       OK (Python библиотеки установлены)
 
 REM --- Node modules ---
 if not exist "frontend\node_modules" (
-    echo       Устанавливаю npm пакеты (1-2 минуты)...
+    echo       Устанавливаю npm пакеты ^(1-2 минуты^)...
     cd frontend
     npm install
     if %errorlevel% neq 0 (
@@ -258,7 +258,7 @@ if %errorlevel% neq 0 (
     echo  Попробуй:
     echo    1. Подожди 10-15 секунд
     echo    2. Запусти setup.bat снова
-    echo       (он пропустит уже установленное и только применит миграции)
+    echo       он пропустит уже установленное и только применит миграции
     echo.
     echo  Если не помогает -- удали файл .env и запусти setup.bat снова.
     echo  Скрипт создаст правильный .env автоматически.

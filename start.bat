@@ -10,7 +10,7 @@ REM Если venv или .env нет -- значит setup.bat ещё не за�
 if not exist "backend\venv" (
     echo.
     echo  ВНИМАНИЕ: Проект не установлен!
-    echo  Сначала запусти setup.bat (только один раз).
+    echo  Сначала запусти setup.bat ^(только один раз^).
     echo.
     pause
     exit /b 1
@@ -18,7 +18,7 @@ if not exist "backend\venv" (
 if not exist ".env" (
     echo.
     echo  ВНИМАНИЕ: Файл .env не найден!
-    echo  Сначала запусти setup.bat (только один раз).
+    echo  Сначала запусти setup.bat ^(только один раз^).
     echo.
     pause
     exit /b 1
@@ -26,6 +26,16 @@ if not exist ".env" (
 
 echo.
 echo [1/5] Запускаю базы данных (PostgreSQL, Redis, MinIO)...
+REM Check Docker is running first
+docker ps >nul 2>&1
+if %errorlevel% neq 0 (
+    echo.
+    echo  ОШИБКА: Docker Desktop не запущен!
+    echo  Запусти Docker Desktop и подожди пока он загрузится ^(зелёная иконка в трее^).
+    echo.
+    pause
+    exit /b 1
+)
 REM Stop Docker backend in case it was left running (would conflict on port 8000)
 docker compose stop backend >nul 2>&1
 docker compose up -d postgres redis minio

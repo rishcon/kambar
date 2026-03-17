@@ -11,6 +11,7 @@ import { useChatStore } from "@/store/chatStore";
 import { groupsApi } from "@/api/groups";
 import { Avatar } from "@/components/user/Avatar";
 import { Modal } from "@/components/ui/Modal";
+import { useProfileStore } from "@/store/profileStore";
 import type { Group, GroupMember } from "@/types/models";
 
 interface Props {
@@ -78,6 +79,7 @@ export function GroupSettingsModal({ open, onClose, group }: Props) {
 
   const isOwner = user?.id === group.owner_id;
   const isAdmin = members.find((m) => m.user_id === user?.id)?.role === "admin";
+  const { openPanel } = useProfileStore();
   const canManage = isOwner || isAdmin;
 
   const inviteUrl = group.invite_code
@@ -401,8 +403,9 @@ export function GroupSettingsModal({ open, onClose, group }: Props) {
 
                   return (
                     <div key={member.id}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors group"
-                      style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors group cursor-pointer"
+                      style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                      onClick={() => openPanel(member.user_id)}>
 
                       {/* Avatar */}
                       <Avatar
@@ -438,7 +441,7 @@ export function GroupSettingsModal({ open, onClose, group }: Props) {
                       {/* Role badge + change */}
                       <div className="relative flex-shrink-0">
                         <button
-                          onClick={() => canChangeRole ? setRoleMenuOpen(roleMenuOpen === member.id ? null : member.id) : undefined}
+                          onClick={(e) => { e.stopPropagation(); canChangeRole ? setRoleMenuOpen(roleMenuOpen === member.id ? null : member.id) : undefined; }}
                           className={cn("flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-all",
                             canChangeRole && "hover:opacity-80"
                           )}
@@ -459,7 +462,7 @@ export function GroupSettingsModal({ open, onClose, group }: Props) {
                               boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
                             }}>
                             {["member", "moderator", "admin"].map((role) => (
-                              <button key={role} onClick={() => handleRoleChange(member, role)}
+                              <button key={role} onClick={(e) => { e.stopPropagation(); handleRoleChange(member, role); }}
                                 className="w-full px-3 py-2 text-xs text-left font-semibold transition-colors hover:bg-white/5"
                                 style={{ color: ROLE_COLOR[role] }}>
                                 {ROLE_LABEL[role]}
@@ -472,7 +475,7 @@ export function GroupSettingsModal({ open, onClose, group }: Props) {
 
                       {/* Kick button */}
                       {canKick && (
-                        <button onClick={() => handleKick(member)}
+                        <button onClick={(e) => { e.stopPropagation(); handleKick(member); }}
                           className="flex-shrink-0 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
                           style={{ color: "rgba(255,82,82,0.6)" }}
                           onMouseEnter={(e) => (e.currentTarget.style.color = "#FF5252")}

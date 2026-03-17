@@ -153,9 +153,6 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
             <HBtn onClick={() => toast.info("Поиск — скоро")} title="Поиск">
               <Search className="w-[17px] h-[17px]" />
             </HBtn>
-            <HBtn onClick={() => setShowDmInfo(true)} title="Участники">
-              <Users className="w-[17px] h-[17px]" />
-            </HBtn>
             <HBtn onClick={() => setShowDmInfo(true)} title="Настройки">
               <Settings className="w-[17px] h-[17px]" />
             </HBtn>
@@ -276,9 +273,11 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
             <HBtn onClick={() => toast.info("Поиск — скоро")} title="Поиск">
               <Search className="w-[17px] h-[17px]" />
             </HBtn>
-            <HBtn onClick={onToggleMembers} title="Участники" active={showMembers}>
-              <Users className="w-[17px] h-[17px]" />
-            </HBtn>
+            {!isDm && (
+              <HBtn onClick={onToggleMembers} title="Участники" active={showMembers}>
+                <Users className="w-[17px] h-[17px]" />
+              </HBtn>
+            )}
             <HBtn onClick={() => setShowSettings(true)} title="Настройки">
               <Settings className="w-[17px] h-[17px]" />
             </HBtn>

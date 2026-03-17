@@ -11,6 +11,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useChatStore } from "@/store/chatStore";
 import type { Message, MessageAttachment } from "@/types/models";
 import { EmojiPicker } from "./EmojiPicker";
+import { useProfileStore } from "@/store/profileStore";
 
 interface MessageItemProps {
   message: Message;
@@ -81,6 +82,12 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
 
   const isOwn = user?.id === message.author.id;
   const isDeleted = message.is_deleted;
+  const { openPopover } = useProfileStore();
+
+  const handleAvatarClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    openPopover(message.author.id, { x: e.clientX, y: e.clientY });
+  };
   const timeStr = format(new Date(message.created_at), "HH:mm");
   const repliedMessage = useMemo(
     () => (message.reply_to_id ? (messages[message.room_id] || []).find((item) => item.id === message.reply_to_id) ?? null : null),
@@ -148,13 +155,17 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
         {!isOwn && (
           <div className="w-10 flex-shrink-0 self-end">
             {showHeader ? (
-              <div className="message-avatar-shell">
+              <button
+                className="message-avatar-shell cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={handleAvatarClick}
+                type="button"
+              >
                 {message.author.avatar_url ? (
                   <img src={message.author.avatar_url} alt="" className="w-full h-full object-cover rounded-[16px]" />
                 ) : (
                   <span>{message.author.nickname.slice(0, 2).toUpperCase()}</span>
                 )}
-              </div>
+              </button>
             ) : (
               <span className="block w-10 text-center text-[10px] font-medium leading-10 text-white/25" style={{ opacity: hover ? 1 : 0, transition: "opacity 0.15s" }}>
                 {timeStr}
@@ -166,7 +177,13 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
         <div className={cn("flex flex-col min-w-0", isOwn ? "items-end" : "items-start")} style={{ maxWidth: "min(72%, 560px)" }}>
           {!isOwn && showHeader && (
             <div className="mb-1.5 flex items-center gap-2 px-1">
-              <span className="text-[15px] font-bold text-white/95">{message.author.nickname}</span>
+              <button
+                type="button"
+                className="text-[15px] font-bold text-white/95 hover:underline cursor-pointer bg-transparent border-none p-0"
+                onClick={handleAvatarClick}
+              >
+                {message.author.nickname}
+              </button>
               <span className="text-[11px] text-white/30">{timeStr}</span>
             </div>
           )}
@@ -352,7 +369,7 @@ function MiniAction({
   onClick: () => void;
   title: string;
   danger?: boolean;
-  buttonRef?: React.RefObject<HTMLButtonElement | null>;
+  buttonRef?: React.RefObject<HTMLButtonElement>;
 }) {
   return (
     <button

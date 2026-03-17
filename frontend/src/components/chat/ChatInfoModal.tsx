@@ -14,8 +14,9 @@ import {
 import { toast } from "sonner";
 import { groupsApi } from "@/api/groups";
 import { messagesApi } from "@/api/messages";
-import { Avatar } from "@/components/user/Avatar";
+import { useProfileStore } from "@/store/profileStore";
 import { Modal } from "@/components/ui/Modal";
+import { Avatar } from "@/components/user/Avatar";
 import type { Group, GroupMember, UserStatus } from "@/types/models";
 import { collectAttachmentsFromMessages } from "@/utils/mediaLibrary";
 
@@ -88,6 +89,8 @@ export function ChatInfoModal({
       cancelled = true;
     };
   }, [group.id, open, roomTargets]);
+
+  const { openPanel } = useProfileStore();
 
   const totalMembers = members.length || group.member_count;
   const memberSubtitle = group.is_dm
@@ -164,7 +167,8 @@ export function ChatInfoModal({
                   {previewMembers.map((member) => (
                     <div
                       key={member.id}
-                      className="flex items-center gap-3 rounded-[18px] px-2 py-2.5 transition-colors hover:bg-white/[0.03]"
+                      className="flex items-center gap-3 rounded-[18px] px-2 py-2.5 transition-colors hover:bg-white/[0.05] cursor-pointer"
+                      onClick={() => openPanel(member.user.id)}
                     >
                       <Avatar src={member.user.avatar_url} name={member.user.nickname} size="sm" status={member.user.status} />
                       <div className="min-w-0 flex-1">

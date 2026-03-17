@@ -17,6 +17,8 @@ import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { GlobalIncomingCallNotice } from "@/components/call/GlobalIncomingCallNotice";
 import { LandingPage } from "@/pages/LandingPage";
+import { UserProfilePopover } from "@/components/user/UserProfilePopover";
+import { UserProfilePanel } from "@/components/user/UserProfilePanel";
 
 function ProtectedLayout() {
   const { setUser } = useAuthStore();
@@ -39,6 +41,8 @@ function ProtectedLayout() {
   return (
     <>
       <GlobalIncomingCallNotice />
+      <UserProfilePopover />
+      <UserProfilePanel />
 
       <div className="app-shell">
         <div className="app-shell__orb app-shell__orb--left" />

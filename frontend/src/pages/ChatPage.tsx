@@ -13,6 +13,7 @@ import { useGroupCallStore } from "@/store/groupCallStore";
 import { useCall } from "@/hooks/useCall";
 import { useGroupCall } from "@/hooks/useGroupCall";
 import { CallScene } from "@/components/call/CallScene";
+import { useProfileStore } from "@/store/profileStore";
 import { CallInlineBanner } from "@/components/call/CallInlineBanner";
 import type { MentionCandidate } from "@/utils/mentions";
 
@@ -34,6 +35,7 @@ const STATUS_BG: Record<string, string> = {
 export function ChatPage() {
   const { activeRoomId, activeGroupId, groups, rooms, setActiveGroup, setActiveRoom } = useChatStore();
   const { user } = useAuthStore();
+  const { openPanel } = useProfileStore();
   const { mode, peer, participants: dmParticipants, targetGroupId, callStartedAt, isMuted } = useCallStore();
   const {
     groupId: activeCallGroupId,
@@ -259,7 +261,7 @@ export function ChatPage() {
                       В сети — {onlineMembers.length}
                     </div>
                     {onlineMembers.map((m) => (
-                      <MemberRow key={m.id} member={m} currentUserId={user?.id} />
+                      <MemberRow key={m.id} member={m} currentUserId={user?.id} onOpenProfile={openPanel} />
                     ))}
                   </div>
                 )}
@@ -269,7 +271,7 @@ export function ChatPage() {
                       Не в сети — {offlineMembers.length}
                     </div>
                     {offlineMembers.map((m) => (
-                      <MemberRow key={m.id} member={m} currentUserId={user?.id} offline />
+                      <MemberRow key={m.id} member={m} currentUserId={user?.id} offline onOpenProfile={openPanel} />
                     ))}
                   </div>
                 )}
@@ -291,13 +293,20 @@ function MemberRow({
   member,
   currentUserId,
   offline,
+  onOpenProfile,
 }: {
   member: GroupMember;
   currentUserId?: string;
   offline?: boolean;
+  onOpenProfile?: (userId: string) => void;
 }) {
+  const isSelf = member.user_id === currentUserId;
   return (
-    <div className="member-item" style={{ opacity: offline ? 0.45 : 1 }}>
+    <div
+      className="member-item"
+      style={{ opacity: offline ? 0.45 : 1, cursor: isSelf ? "default" : "pointer" }}
+      onClick={() => !isSelf && onOpenProfile?.(member.user_id)}
+    >
       <div className="relative flex-shrink-0">
         <Avatar src={member.user.avatar_url} name={member.user.nickname} size="sm" />
         <div

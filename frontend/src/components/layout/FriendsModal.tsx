@@ -17,6 +17,7 @@ import { roomsApi } from "@/api/messages";
 import type { User } from "@/types/models";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { useChatStore } from "@/store/chatStore";
+import { useProfileStore } from "@/store/profileStore";
 
 const STATUS_COLOR_MAP: Record<string, string> = {
   online: "#34D399", busy: "#F87171", idle: "#FBBF24", invisible: "#6B7280", offline: "#6B7280",
@@ -43,6 +44,7 @@ export function FriendsModal({ open, onClose }: FriendsModalProps) {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { addListener } = useWebSocket();
   const { setActiveGroup, setActiveRoom, setRooms, setNavTab, userStatuses } = useChatStore();
+  const { openPanel } = useProfileStore();
 
   const normalizeFriendships = (records: FriendshipRecord[] | undefined | null) => {
     if (!Array.isArray(records)) return [];
@@ -181,11 +183,12 @@ export function FriendsModal({ open, onClose }: FriendsModalProps) {
               : friends.length === 0
               ? <Empty icon={<Users className="w-6 h-6" />} text="Нет друзей.\nНайди новых!" />
               : friends.map((fr) => (
-                <div key={fr.id} className="group flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300"
+                <div key={fr.id} className="group flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all duration-300 cursor-pointer"
                   style={{ 
                     background: "rgba(255,255,255,0.02)", 
                     border: "1px solid rgba(255,255,255,0.04)",
                   }}
+                  onClick={() => openPanel(fr.friend.id)}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = "rgba(255,255,255,0.05)";
                     e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
@@ -211,7 +214,7 @@ export function FriendsModal({ open, onClose }: FriendsModalProps) {
                   <div className="flex gap-2 flex-shrink-0">
                     <button
                       title="Написать сообщение"
-                      onClick={() => handleMessage(fr.friend.id)}
+                      onClick={(e) => { e.stopPropagation(); handleMessage(fr.friend.id); }}
                       className="w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-300"
                       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.4)" }}
                       onMouseEnter={(e) => {
@@ -230,7 +233,7 @@ export function FriendsModal({ open, onClose }: FriendsModalProps) {
 
                     <button
                       title="Удалить из друзей"
-                      onClick={() => setConfirmTarget({ id: fr.id, name: fr.friend.nickname })}
+                      onClick={(e) => { e.stopPropagation(); setConfirmTarget({ id: fr.id, name: fr.friend.nickname }); }}
                       disabled={actionId === fr.id}
                       className="w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-300"
                       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.4)" }}

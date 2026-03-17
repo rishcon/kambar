@@ -35,6 +35,12 @@ export const friendsApi = {
     await apiClient.post(`/friends/${friendshipId}/reject`);
   },
 
+  /** Get accepted friends of any user (for mutual friends calculation) */
+  getFriendsOf: async (userId: string): Promise<User[]> => {
+    const res = await apiClient.get(`/friends/of/${userId}`);
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
   /** Remove a friend by user_id */
   remove: async (userId: string): Promise<void> => {
     await apiClient.delete(`/friends/${userId}`);
