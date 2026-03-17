@@ -479,14 +479,13 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
           <IBtn buttonRef={gifButtonRef} onClick={() => { setShowGif((v) => !v); setShowEmoji(false); }} title="GIF" active={showGif}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", lineHeight: 1 }}>GIF</span>
           </IBtn>
-          {showGif && <GifPicker anchorRef={gifButtonRef} onSelect={handleSendGif} onClose={() => setShowGif(false)} variant="expanded" />}
+          {showGif && <GifPicker anchorRef={gifButtonRef} onSelect={handleSendGif} onClose={() => setShowGif(false)} />}
           <IBtn buttonRef={emojiButtonRef} onClick={() => { setShowEmoji((v) => !v); setShowGif(false); }} title="Эмодзи" active={showEmoji}>
             <Smile className="w-[17px] h-[17px]" />
           </IBtn>
           {showEmoji && (
             <EmojiPicker
               anchorRef={emojiButtonRef}
-              variant="expanded"
               onSelect={(emoji) => {
                 setContent((prev) => prev + emoji);
                 setCaretIndex((prev) => prev + emoji.length);

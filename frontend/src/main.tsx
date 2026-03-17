@@ -16,6 +16,28 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
     <App />
-    <Toaster theme="dark" position="bottom-right" />
+    <Toaster
+      theme="dark"
+      position="top-right"
+      richColors
+      expand
+      closeButton
+      toastOptions={{
+        duration: 2800,
+        classNames: {
+          toast: "kambar-toast",
+          title: "kambar-toast__title",
+          description: "kambar-toast__description",
+          icon: "kambar-toast__icon",
+          success: "kambar-toast--success",
+          error: "kambar-toast--error",
+          info: "kambar-toast--info",
+          warning: "kambar-toast--warning",
+          closeButton: "kambar-toast__close",
+          actionButton: "kambar-toast__action",
+          cancelButton: "kambar-toast__cancel",
+        },
+      }}
+    />
   </QueryClientProvider>
 );

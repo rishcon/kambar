@@ -5,6 +5,12 @@ import { useAuthStore } from "@/store/authStore";
 import { useChatStore } from "@/store/chatStore";
 import type { WSEvent } from "@/types/ws";
 import { toast } from "sonner";
+import {
+  playCallConnectedSound,
+  playCallEndedSound,
+  startCallRinging,
+  stopCallRinging,
+} from "@/utils/callSounds";
 
 const ICE_SERVERS: RTCIceServer[] = [
   { urls: "stun:stun.l.google.com:19302" },
@@ -205,6 +211,7 @@ async function handleGcallEvent(event: WSEvent, send: (data: object) => void) {
       }
 
       const groupName = snapshot.groupName || store.activeRoomLabel || store.groupName;
+      playCallConnectedSound();
       store.setActive(snapshot.groupId, groupName, snapshot.participants, snapshot.startedAt);
       store.upsertOngoingCall({ ...snapshot, groupName });
       store.dismissIncoming();
@@ -316,6 +323,9 @@ async function handleGcallEvent(event: WSEvent, send: (data: object) => void) {
       const snapshot = toSnapshot(payload);
       if (!snapshot.groupId) break;
       if (snapshot.participants.length > 0) {
+        if (store.groupId === snapshot.groupId || store.incomingCall?.groupId === snapshot.groupId) {
+          stopCallRinging();
+        }
         store.upsertOngoingCall(snapshot);
       } else {
         store.clearOngoingCall(snapshot.groupId);
@@ -329,6 +339,7 @@ async function handleGcallEvent(event: WSEvent, send: (data: object) => void) {
             snapshot.startedAt,
           );
         } else {
+          playCallEndedSound();
           closeAllPeers();
           groupLocalStream = null;
           store.endCall();
@@ -340,6 +351,7 @@ async function handleGcallEvent(event: WSEvent, send: (data: object) => void) {
     case "gcall.ring": {
       const snapshot = toSnapshot(payload);
       if (store.groupId === snapshot.groupId) break;
+      startCallRinging("incoming");
       store.upsertOngoingCall(snapshot);
       store.setIncomingCall(snapshot);
       break;
@@ -349,6 +361,7 @@ async function handleGcallEvent(event: WSEvent, send: (data: object) => void) {
       const groupId = payload.group_id as string;
       if (!groupId) break;
       store.clearOngoingCall(groupId);
+      playCallEndedSound();
       if (store.groupId === groupId) {
         closeAllPeers();
         groupLocalStream = null;
@@ -378,6 +391,7 @@ export function useGroupCall() {
         if (activeGroupId) {
           send({ type: "gcall.leave", payload: { group_id: activeGroupId } });
         }
+        playCallEndedSound();
         closeAllPeers();
         groupLocalStream = null;
         useGroupCallStore.getState().endCall();
@@ -401,6 +415,7 @@ export function useGroupCall() {
       groupLocalStream = stream;
       useGroupCallStore.getState().setLocalStream(stream);
       useGroupCallStore.getState().setActiveRoomLabel(groupName);
+      startCallRinging("outgoing");
 
       send({
         type: "gcall.join",
@@ -420,6 +435,7 @@ export function useGroupCall() {
     if (!groupId) return;
 
     send({ type: "gcall.leave", payload: { group_id: groupId } });
+    playCallEndedSound();
     closeAllPeers();
     groupLocalStream = null;
     useGroupCallStore.getState().endCall();

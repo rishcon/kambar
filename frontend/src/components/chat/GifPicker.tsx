@@ -88,26 +88,29 @@ export function GifPicker({ onSelect, onClose, variant = "compact", anchorRef }:
 
     const rect = anchorRef?.current?.getBoundingClientRect();
     if (!rect) {
+      const width = Math.min(420, window.innerWidth - 24);
+      const height = Math.min(430, window.innerHeight - 24);
       return {
-        position: "absolute" as const,
-        right: 0,
-        bottom: "calc(100% + 8px)",
-        width: 360,
-        maxHeight: 420,
-        zIndex: 100,
+        position: "fixed" as const,
+        right: 12,
+        bottom: 84,
+        width,
+        height,
+        maxHeight: height,
+        zIndex: 9999,
       };
     }
 
-    const width = 360;
-    const height = 420;
-    const gap = 8;
+    const width = Math.min(420, window.innerWidth - 24);
+    const height = Math.min(430, window.innerHeight - 24);
+    const gap = 10;
     const left = Math.min(
       Math.max(12, rect.right - width),
       window.innerWidth - width - 12,
     );
     const top = rect.top - height - gap >= 12
       ? rect.top - height - gap
-      : Math.min(window.innerHeight - height - 12, rect.bottom + gap);
+      : Math.max(12, rect.bottom - height);
 
     return {
       position: "fixed" as const,
@@ -133,6 +136,7 @@ export function GifPicker({ onSelect, onClose, variant = "compact", anchorRef }:
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
+        transformOrigin: "bottom right",
       }}
     >
       {/* Header */}

@@ -161,26 +161,28 @@ export function EmojiPicker({ onSelect, onClose, variant = "compact", anchorRef 
 
     const rect = anchorRef?.current?.getBoundingClientRect();
     if (!rect) {
+      const width = Math.min(360, window.innerWidth - 24);
+      const height = Math.min(400, window.innerHeight - 24);
       return {
-        position: "absolute" as const,
-        right: 0,
-        bottom: "calc(100% + 8px)",
-        width: 340,
-        height: 380,
-        zIndex: 100,
+        position: "fixed" as const,
+        right: 12,
+        bottom: 84,
+        width,
+        height,
+        zIndex: 9999,
       };
     }
 
-    const width = 340;
-    const height = 380;
-    const gap = 8;
+    const width = Math.min(360, window.innerWidth - 24);
+    const height = Math.min(400, window.innerHeight - 24);
+    const gap = 10;
     const left = Math.min(
       Math.max(12, rect.right - width),
       window.innerWidth - width - 12,
     );
     const top = rect.top - height - gap >= 12
       ? rect.top - height - gap
-      : Math.min(window.innerHeight - height - 12, rect.bottom + gap);
+      : Math.max(12, rect.bottom - height);
 
     return {
       position: "fixed" as const,
@@ -205,6 +207,7 @@ export function EmojiPicker({ onSelect, onClose, variant = "compact", anchorRef 
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
+        transformOrigin: "bottom right",
       }}
     >
       {/* Search bar */}
