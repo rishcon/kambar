@@ -44,12 +44,20 @@ function ProtectedLayout() {
       <UserProfilePopover />
       <UserProfilePanel />
 
-      <div className="app-shell">
-        <div className="app-shell__orb app-shell__orb--left" />
-        <div className="app-shell__orb app-shell__orb--right" />
-        <div className="app-shell__grid" />
-
-        <div className="app-frame">
+      <div className="app-shell app-shell--steppe">
+        <div className="app-shell__media" aria-hidden="true">
+          <img
+            className="app-shell__bg"
+            src="/auth/login-steppe.gif"
+            alt=""
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+        </div>
+        <div className="app-shell__overlay" aria-hidden="true" />
+        <div className="app-shell__vignette" aria-hidden="true" />
+        <div className="app-frame app-frame--steppe">
           <div className="hidden md:flex flex-shrink-0">
             <GroupBar />
           </div>

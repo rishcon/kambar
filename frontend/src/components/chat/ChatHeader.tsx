@@ -484,9 +484,9 @@ function DmInfoModal({
 function HBtn({ children, onClick, title, active }: { children: React.ReactNode; onClick: () => void; title: string; active?: boolean }) {
   return (
     <button onClick={onClick} title={title} className="flex items-center justify-center rounded-xl transition-all"
-      style={{ width: 34, height: 34, color: active ? "var(--primary-light)" : "var(--t2)", background: active ? "rgba(77,121,232,0.14)" : "transparent" }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(77,121,232,0.12)"; (e.currentTarget as HTMLElement).style.color = "var(--t1)"; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = active ? "rgba(77,121,232,0.14)" : "transparent"; (e.currentTarget as HTMLElement).style.color = active ? "var(--primary-light)" : "var(--t2)"; }}>
+      style={{ width: 34, height: 34, color: active ? "#dbe4ff" : "var(--t2)", background: active ? "rgba(86, 100, 148, 0.18)" : "transparent" }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.06)"; (e.currentTarget as HTMLElement).style.color = "var(--t1)"; }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = active ? "rgba(86, 100, 148, 0.18)" : "transparent"; (e.currentTarget as HTMLElement).style.color = active ? "#dbe4ff" : "var(--t2)"; }}>
       {children}
     </button>
   );

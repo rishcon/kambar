@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Hash, Loader2, Crown, ShieldCheck, User } from "lucide-react";
+import { Hash, Loader2, Crown, ShieldCheck, User, Users } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { useAuthStore } from "@/store/authStore";
 import { groupsApi } from "@/api/groups";
@@ -18,18 +18,18 @@ import { CallInlineBanner } from "@/components/call/CallInlineBanner";
 import type { MentionCandidate } from "@/utils/mentions";
 
 const ROLE_ICON: Record<string, React.ReactNode> = {
-  owner:     <Crown className="w-3 h-3" style={{ color: "var(--gold)" }} />,
-  admin:     <ShieldCheck className="w-3 h-3" style={{ color: "var(--danger)" }} />,
+  owner: <Crown className="w-3 h-3" style={{ color: "var(--gold)" }} />,
+  admin: <ShieldCheck className="w-3 h-3" style={{ color: "var(--danger)" }} />,
   moderator: <ShieldCheck className="w-3 h-3" style={{ color: "var(--cyan)" }} />,
-  member:    <User className="w-3 h-3" style={{ color: "var(--t3)" }} />,
+  member: <User className="w-3 h-3" style={{ color: "var(--t3)" }} />,
 };
 
 const STATUS_BG: Record<string, string> = {
-  online:    "#34D399",
-  busy:      "#F87171",
-  idle:      "#FBBF24",
+  online: "#34D399",
+  busy: "#F87171",
+  idle: "#FBBF24",
   invisible: "#495070",
-  offline:   "#495070",
+  offline: "#495070",
 };
 
 export function ChatPage() {
@@ -56,17 +56,17 @@ export function ChatPage() {
   const [loadingMembers, setLoadingMembers] = useState(false);
 
   const activeGroup = groups.find((group) => group.id === activeGroupId);
-  const groupRooms  = activeGroupId ? (rooms[activeGroupId] || []) : [];
-  const activeRoom  = groupRooms.find((r) => r.id === activeRoomId);
+  const groupRooms = activeGroupId ? (rooms[activeGroupId] || []) : [];
+  const activeRoom = groupRooms.find((r) => r.id === activeRoomId);
   const isDmSceneVisible = !!mode && !!peer && !!targetGroupId && targetGroupId === activeGroupId;
   const isGroupSceneVisible = (activeCallGroupId && activeCallGroupId === activeGroupId)
     || (incomingCall && incomingCall.groupId === activeGroupId);
   const activeGroupSnapshot = activeCallGroupId
     ? ongoingCallsByGroup[activeCallGroupId] ?? {
-      groupId: activeCallGroupId,
-      groupName: activeCallGroupName,
-      participants: activeGroupParticipants.length > 0 ? activeGroupParticipants : lastKnownParticipants,
-    }
+        groupId: activeCallGroupId,
+        groupName: activeCallGroupName,
+        participants: activeGroupParticipants.length > 0 ? activeGroupParticipants : lastKnownParticipants,
+      }
     : null;
   const externalActiveGroupSnapshot = activeGroupId
     ? Object.values(ongoingCallsByGroup).find((snapshot) => snapshot.groupId !== activeGroupId) ?? null
@@ -143,11 +143,11 @@ export function ChatPage() {
     return fallbacks.filter((candidate, index, list) => list.findIndex((item) => item.id === candidate.id) === index);
   })();
 
-  const onlineMembers  = members.filter((m) => m.user.status === "online");
+  const onlineMembers = members.filter((m) => m.user.status === "online");
   const offlineMembers = members.filter((m) => m.user.status !== "online");
 
   return (
-    <div className="chat-area" style={{ background: "transparent" }}>
+    <div className="chat-area chat-area--steppe" style={{ background: "transparent" }}>
       <ChatHeader showMembers={showMembers} onToggleMembers={() => setShowMembers((v) => !v)} />
 
       <div className="px-4 pt-3">
@@ -164,7 +164,7 @@ export function ChatPage() {
         {!isGroupSceneVisible && externalActiveGroupSnapshot && !incomingCall && (
           <CallInlineBanner
             title={`Идёт звонок: ${externalActiveGroupSnapshot.groupName}`}
-            subtitle={`Сейчас в звонке ${externalActiveGroupSnapshot.participants.length} участник${externalActiveGroupSnapshot.participants.length === 1 ? "" : externalActiveGroupSnapshot.participants.length < 5 ? "а" : "ов"}.`}
+            subtitle={`Сейчас в звонке ${externalActiveGroupSnapshot.participants.length} участников.`}
             tone="success"
             onPrimary={() => goToGroup(externalActiveGroupSnapshot.groupId)}
             primaryLabel="Перейти"
@@ -173,7 +173,6 @@ export function ChatPage() {
       </div>
 
       <div className="flex flex-1 min-h-0">
-        {/* Messages area */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {isDmSceneVisible && peer && (
             <div className="px-4 pb-3 pt-2">
@@ -182,9 +181,9 @@ export function ChatPage() {
                 title={peer.username}
                 subtitle={
                   mode === "dm-outgoing"
-                    ? "Ждём ответ собеседника. Вы можете продолжать пользоваться приложением параллельно."
+                    ? "Ждём ответ собеседника. Вы можете пользоваться приложением параллельно."
                     : mode === "dm-incoming"
-                      ? "Входящий звонок открыт прямо в чате. Ответ можно принять здесь, не блокируя весь интерфейс."
+                      ? "Входящий звонок открыт прямо в чате."
                       : `Личный звонок активен${callStartedAt ? ` · ${formatDuration(callStartedAt)}` : ""}`
                 }
                 badge={mode === "dm-outgoing" ? "Исходящий звонок" : mode === "dm-incoming" ? "Входящий звонок" : "Звонок активен"}
@@ -205,7 +204,7 @@ export function ChatPage() {
                 title={incomingCall?.groupId === activeGroupId ? incomingCall.groupName : activeRoomLabel || activeCallGroupName}
                 subtitle={
                   incomingCall?.groupId === activeGroupId
-                    ? `${incomingCall.callerName || incomingCall.initiatorName || "Кто-то"} уже начал групповой звонок. Можно ответить прямо в этой группе.`
+                    ? `${incomingCall.callerName || incomingCall.initiatorName || "Кто-то"} уже начал групповой звонок.`
                     : `Групповой звонок активен${activeGroupSnapshot?.startedAt ? ` · ${formatDuration(activeGroupSnapshot.startedAt)}` : ""}`
                 }
                 badge={incomingCall?.groupId === activeGroupId ? "Входящий групповой звонок" : "Групповой звонок"}
@@ -241,25 +240,17 @@ export function ChatPage() {
           />
         </div>
 
-        {/* Members panel */}
         {showMembers && (
-          <div className="member-panel animate-slide-up" style={{
-            background: "rgba(18,18,20,0.80)",
-            backdropFilter: "blur(28px)",
-            WebkitBackdropFilter: "blur(28px)",
-            borderLeft: "1px solid rgba(255,255,255,0.06)",
-          }}>
+          <div className="member-panel animate-slide-up">
             {loadingMembers ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--purple-light)", opacity: 0.7 }} />
+                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--primary-light)", opacity: 0.7 }} />
               </div>
             ) : (
               <>
                 {onlineMembers.length > 0 && (
                   <div>
-                    <div className="member-section-label">
-                      В сети — {onlineMembers.length}
-                    </div>
+                    <div className="member-section-label">В сети · {onlineMembers.length}</div>
                     {onlineMembers.map((m) => (
                       <MemberRow key={m.id} member={m} currentUserId={user?.id} onOpenProfile={openPanel} />
                     ))}
@@ -267,9 +258,7 @@ export function ChatPage() {
                 )}
                 {offlineMembers.length > 0 && (
                   <div style={{ marginTop: 10 }}>
-                    <div className="member-section-label">
-                      Не в сети — {offlineMembers.length}
-                    </div>
+                    <div className="member-section-label">Не в сети · {offlineMembers.length}</div>
                     {offlineMembers.map((m) => (
                       <MemberRow key={m.id} member={m} currentUserId={user?.id} offline onOpenProfile={openPanel} />
                     ))}
@@ -319,9 +308,7 @@ function MemberRow({
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1">
-          <span
-            className="font-medium truncate"
-            style={{ fontSize: 13, color: "var(--t1)" }}>
+          <span className="font-medium truncate" style={{ fontSize: 13, color: "var(--t1)" }}>
             {member.user.nickname}
           </span>
           {member.user_id === currentUserId && (
@@ -337,16 +324,14 @@ function MemberRow({
 function EmptyState({ type }: { type: "group" | "room" }) {
   if (type === "room") {
     return (
-      <div className="chat-area flex items-center justify-center" style={{ background: "transparent" }}>
-        <div className="flex max-w-[420px] flex-col items-center gap-4 text-center px-6">
-          <div
-            className="w-16 h-16 rounded-[22px] flex items-center justify-center"
-            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(99,230,255,0.22)", backdropFilter: "blur(18px)", boxShadow: "0 0 30px rgba(87,223,255,0.12)" }}>
-            <Hash className="w-7 h-7" strokeWidth={1.5} style={{ color: "rgba(129,140,248,0.6)" }} />
+      <div className="chat-area chat-area--steppe flex items-center justify-center" style={{ background: "transparent" }}>
+        <div className="chat-empty-card chat-empty-card--room flex max-w-[420px] flex-col items-center gap-4 text-center px-6">
+          <div className="chat-empty-card__icon w-16 h-16 rounded-[22px] flex items-center justify-center">
+            <Hash className="w-7 h-7" strokeWidth={1.5} />
           </div>
           <div>
-            <p className="font-semibold" style={{ fontSize: 19, color: "var(--t1)" }}>Выберите канал</p>
-            <p className="mt-2" style={{ fontSize: 14, color: "var(--t2)", lineHeight: 1.6 }}>
+            <p className="chat-empty-card__title" style={{ fontSize: 19 }}>Выберите канал</p>
+            <p className="chat-empty-card__text mt-2" style={{ fontSize: 14, lineHeight: 1.6 }}>
               Слева уже собраны группы и диалоги. Откройте нужную комнату, и чат появится здесь.
             </p>
           </div>
@@ -357,22 +342,19 @@ function EmptyState({ type }: { type: "group" | "room" }) {
 
   return (
     <div
-      className="chat-area flex flex-col items-center justify-center"
+      className="chat-area chat-area--steppe flex flex-col items-center justify-center"
       style={{
         background: "transparent",
         padding: "60px 80px",
       }}
     >
-      <div className="text-center">
-        <div
-          className="mx-auto mb-5 h-[1px] w-28"
-          style={{ background: "linear-gradient(90deg, transparent, rgba(86,228,255,0.4), transparent)" }}
-        />
-        <p style={{ fontSize: 15, color: "var(--t2)", fontWeight: 600 }}>
-          Выберите группу или диалог слева
-        </p>
-        <p className="mt-2" style={{ fontSize: 13, color: "var(--t3)" }}>
-          Когда откроете чат, сообщения появятся здесь
+      <div className="chat-empty-card text-center">
+        <div className="chat-empty-card__icon mx-auto mb-5 h-16 w-16 rounded-[22px] flex items-center justify-center">
+          <Users className="w-7 h-7" strokeWidth={1.5} />
+        </div>
+        <p className="chat-empty-card__title" style={{ fontSize: 20 }}>Выберите группу или диалог</p>
+        <p className="chat-empty-card__text mt-2" style={{ fontSize: 14 }}>
+          Откройте слева нужный чат, и сообщения появятся здесь.
         </p>
       </div>
     </div>

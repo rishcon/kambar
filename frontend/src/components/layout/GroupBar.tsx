@@ -17,12 +17,12 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   {
     id: "dms",
-    icon: <MessageSquare className="w-[22px] h-[22px]" strokeWidth={1.8} />,
+    icon: <MessageSquare className="w-[21px] h-[21px]" strokeWidth={1.8} />,
     label: "Сообщения",
   },
   {
     id: "groups",
-    icon: <Users className="w-[22px] h-[22px]" strokeWidth={1.8} />,
+    icon: <Users className="w-[21px] h-[21px]" strokeWidth={1.8} />,
     label: "Группы",
   },
 ];
@@ -44,27 +44,29 @@ function NavButton({
     <div className="relative" title={item.label}>
       <button
         onClick={onClick}
-        className={cn(
-          "group-icon",
-          active && "active",
-        )}
+        className={cn("group-icon", active && "active")}
         style={{
           background: active
-            ? "linear-gradient(180deg, rgba(32, 38, 64, 0.95), rgba(18, 22, 40, 0.96))"
-            : "rgba(255,255,255,0.03)",
-          color: active ? "#d9e8ff" : "rgba(211, 218, 244, 0.62)",
-          boxShadow: active ? "0 14px 28px rgba(7, 247, 255, 0.16), inset 0 0 0 1px rgba(95, 217, 255, 0.18)" : undefined,
+            ? "linear-gradient(180deg, rgba(28, 33, 48, 0.98), rgba(19, 23, 36, 0.98))"
+            : "rgba(255,255,255,0.015)",
+          color: active ? "#eef3ff" : "rgba(220, 226, 243, 0.62)",
+          border: active
+            ? "1px solid rgba(102, 170, 255, 0.18)"
+            : "1px solid rgba(255,255,255,0.05)",
+          boxShadow: active
+            ? "0 14px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255,255,255,0.06)"
+            : "none",
         }}
       >
         {item.icon}
       </button>
       {badge != null && badge > 0 && (
-        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-black bg-[#f05b67] text-white shadow-[0_8px_16px_rgba(240,91,103,0.35)]">
+        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-black bg-[#ef6a76] text-white shadow-[0_8px_16px_rgba(239,106,118,0.35)]">
           {badge > 99 ? "99+" : badge}
         </span>
       )}
       {mention && (
-        <span className="absolute -bottom-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[rgba(255,255,255,0.14)] bg-[linear-gradient(180deg,#6fe8ff,#3ccfff)] px-1 text-[11px] font-black text-[#06202a] shadow-[0_8px_18px_rgba(60,207,255,0.35)]">
+        <span className="absolute -bottom-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[rgba(255,255,255,0.12)] bg-[linear-gradient(180deg,#a7d8ff,#6cb7ff)] px-1 text-[11px] font-black text-[#102338] shadow-[0_8px_18px_rgba(108,183,255,0.24)]">
           @
         </span>
       )}
@@ -99,16 +101,16 @@ export function GroupBar() {
 
   return (
     <>
-      <aside className="group-bar scrollbar-hide">
+      <aside className="group-bar group-bar--steppe scrollbar-hide">
         <div className="flex flex-col items-center gap-3 pt-1">
           <div className="group-bar__brand">
             <img
               src="/logo.png"
               alt="Kambar"
-              className="h-15 w-15 object-contain"
+              className="h-9 w-9 object-contain"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
-                e.currentTarget.parentElement!.innerHTML = '<span style="font-size:22px;font-weight:900;color:#fff">K</span>';
+                e.currentTarget.parentElement!.innerHTML = '<span style="font-size:20px;font-weight:900;color:#fff">K</span>';
               }}
             />
           </div>
@@ -136,9 +138,9 @@ export function GroupBar() {
             onClick={() => setShowCreate(true)}
             className="group-icon"
             style={{
-              background: "rgba(67, 255, 164, 0.08)",
-              color: "#69f4b4",
-              border: "1px solid rgba(105, 244, 180, 0.14)",
+              background: "rgba(34, 94, 72, 0.24)",
+              color: "#73e2ae",
+              border: "1px solid rgba(115, 226, 174, 0.14)",
             }}
           >
             <Plus className="w-5 h-5" />
@@ -148,9 +150,9 @@ export function GroupBar() {
             onClick={() => setShowJoin(true)}
             className="group-icon"
             style={{
-              background: "rgba(81, 212, 255, 0.08)",
-              color: "#68dfff",
-              border: "1px solid rgba(104, 223, 255, 0.14)",
+              background: "rgba(41, 78, 120, 0.22)",
+              color: "#85c9ff",
+              border: "1px solid rgba(133, 201, 255, 0.14)",
             }}
           >
             <UserPlus className="w-5 h-5" />
