@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, type CSSProperties } from "react";
 import {
   Settings,
   Mic,
@@ -28,9 +28,9 @@ import type { Group } from "@/types/models";
 const STATUS_BG: Record<string, string> = {
   online: "#7bdaa4",
   busy: "#ff8e7f",
-  idle: "#f1c06e",
-  invisible: "#7b6c62",
-  offline: "#7b6c62",
+  idle: "#8fcfff",
+  invisible: "#6e7e96",
+  offline: "#6e7e96",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -114,7 +114,9 @@ export function ChannelPanel() {
         if (navTab === "dms") refreshDMs();
       }
     });
-    return () => unsub();
+    return () => {
+      unsub();
+    };
   }, [addListener, refreshDMs, refreshRequestsCount, navTab]);
 
   useEffect(() => {
@@ -151,8 +153,8 @@ export function ChannelPanel() {
 
   return (
     <>
-      <section className="ch-panel ch-panel--steppe">
-        <div className="ch-panel__hero ch-panel__hero--steppe">
+      <section className="ch-panel ch-panel--steppe motion-panel-enter motion-panel-enter--delayed">
+        <div className="ch-panel__hero ch-panel__hero--steppe motion-rise" style={{ "--motion-index": 0 } as CSSProperties}>
           <div className="ch-panel__hero-badge">{heroEyebrow}</div>
           <div className="ch-panel__hero-row">
             <div>
@@ -166,7 +168,7 @@ export function ChannelPanel() {
 
         <div className="ch-panel__body">
           {navTab === "groups" && (
-            <div className="ch-panel__section">
+            <div className="ch-panel__section motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
               <div className="ch-section-label"><span>Текстовые каналы</span></div>
               <div className="ch-panel__list scrollbar-hide">
                 {groups.filter((g) => !g.is_dm).length === 0 && (
@@ -176,7 +178,7 @@ export function ChannelPanel() {
                   </div>
                 )}
 
-                {groups.filter((g) => !g.is_dm).map((group) => {
+                {groups.filter((g) => !g.is_dm).map((group, index) => {
                   const isActive = activeGroupId === group.id;
                   const isLoading = loadingGroup === group.id;
                   const unread = unreadCounts[group.id] || 0;
@@ -185,8 +187,9 @@ export function ChannelPanel() {
                     <button
                       key={group.id}
                       onClick={() => handleGroupSelect(group)}
-                      className="channel-card"
+                      className="channel-card motion-card-enter"
                       data-active={isActive ? "true" : "false"}
+                      style={{ "--motion-index": index } as CSSProperties}
                     >
                       <div className={cn("channel-card__avatar", !group.icon_url ? getGradient(group.id) : "")}>
                         {isLoading ? (
@@ -219,10 +222,14 @@ export function ChannelPanel() {
           )}
 
           {navTab === "dms" && (
-            <div className="ch-panel__section">
+            <div className="ch-panel__section motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
               <div className="ch-section-label"><span>Личные сообщения</span></div>
 
-              <button onClick={() => setShowFriendsModal(true)} className="friends-entry">
+              <button
+                onClick={() => setShowFriendsModal(true)}
+                className="friends-entry motion-card-enter"
+                style={{ "--motion-index": 0 } as CSSProperties}
+              >
                 <div className="friends-entry__icon"><Users className="w-5 h-5" /></div>
                 <div className="min-w-0 flex-1 text-left">
                   <p className="friends-entry__title">Друзья</p>
@@ -245,7 +252,7 @@ export function ChannelPanel() {
                   </div>
                 )}
 
-                {dms.map((dm) => {
+                {dms.map((dm, index) => {
                   const isActive = activeGroupId === dm.id;
                   const unread = unreadCounts[dm.id] || 0;
                   const mention = (mentionCounts[dm.id] || 0) > 0;
@@ -253,10 +260,16 @@ export function ChannelPanel() {
                   const partnerStatus = (partnerId ? userStatuses[partnerId] : null) ?? dm.dm_partner?.status ?? "offline";
                   const partnerDotColor = STATUS_BG[partnerStatus] ?? STATUS_BG.offline;
                   return (
-                    <button key={dm.id} onClick={() => handleGroupSelect(dm)} className="channel-card" data-active={isActive ? "true" : "false"}>
+                    <button
+                      key={dm.id}
+                      onClick={() => handleGroupSelect(dm)}
+                      className="channel-card motion-card-enter"
+                      data-active={isActive ? "true" : "false"}
+                      style={{ "--motion-index": index + 1 } as CSSProperties}
+                    >
                       <div className="relative flex-shrink-0">
                         <Avatar src={dm.icon_url} name={dm.name} size="md" />
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" style={{ background: partnerDotColor, borderColor: "#533827" }} />
+                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" style={{ background: partnerDotColor, borderColor: "#16243a" }} />
                       </div>
                       <div className="min-w-0 flex-1 text-left">
                         <p className="channel-card__title">{dm.name}</p>
@@ -274,7 +287,7 @@ export function ChannelPanel() {
           )}
         </div>
 
-        <div className="px-4 pb-3">
+        <div className="px-4 pb-3 motion-rise" style={{ "--motion-index": 2 } as CSSProperties}>
           {activeGroup && (
             <button onClick={() => setShowGroupSettings(true)} className="active-room-chip">
               <span className="active-room-chip__icon">
@@ -312,11 +325,11 @@ function UserPanel({
   const statusLabel = STATUS_LABEL[resolvedStatus] ?? "Не в сети";
 
   return (
-    <div className="user-panel">
+    <div className="user-panel motion-rise" style={{ "--motion-index": 3 } as CSSProperties}>
       <button onClick={onSettings} className="user-panel__identity">
         <div className="relative flex-shrink-0">
           <Avatar src={user?.avatar_url ?? null} name={user?.nickname ?? "?"} size="md" />
-          <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" style={{ background: statusColor, borderColor: "#533827" }} />
+          <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" style={{ background: statusColor, borderColor: "#16243a" }} />
         </div>
         <div className="min-w-0 flex-1 text-left">
           <p className="user-panel__name">{user?.nickname ?? "..."}</p>

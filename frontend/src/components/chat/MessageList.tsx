@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback, useState, type CSSProperties } from "react";
 import { Loader2, ArrowDown, MessageSquare, Plus } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useChatStore } from "@/store/chatStore";
@@ -162,7 +162,7 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
   let lastDate = "";
 
   return (
-    <div className="flex-1 relative min-h-0">
+    <div className="message-list-shell flex-1 relative min-h-0">
       {/* Scrollable messages */}
       <div
         ref={containerRef}
@@ -200,7 +200,7 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
           if (msgDate !== lastDate) {
             lastDate = msgDate;
             dateSep = (
-              <div key={`sep-${msgDate}`} className="flex items-center gap-4 mx-6 my-6">
+              <div key={`sep-${msgDate}`} className="motion-date-separator flex items-center gap-4 mx-6 my-6">
                 <div className="flex-1 h-px" style={{ background: "var(--divider)" }} />
                 <span
                   className="font-medium px-3 py-1 rounded-full select-none"
@@ -218,7 +218,7 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
             );
           }
           return (
-            <div key={msg.id}>
+            <div key={msg.id} className="motion-message-enter" style={{ "--motion-index": idx % 10 } as CSSProperties}>
               {dateSep}
               <MessageItem message={msg} showHeader={shouldShowHeader(msg, idx)} onReply={onReply} />
             </div>

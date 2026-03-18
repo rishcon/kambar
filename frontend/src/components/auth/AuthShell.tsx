@@ -40,11 +40,15 @@ export function AuthShell({
 
       <div className="auth-steppe-layout">
         <section className={cn("auth-steppe-card animate-scale-in", cardClassName)}>
+          <div className="auth-steppe-card__frame" aria-hidden="true" />
+          <div className="auth-steppe-card__glow" aria-hidden="true" />
+
           <div className="auth-steppe-card__topbar">
             <Link to="/" className="auth-steppe-back">
               <ArrowLeft className="h-4 w-4" />
               На главную
             </Link>
+            <div className="auth-steppe-card__pill">Kambar</div>
           </div>
 
           <div className="auth-steppe-card__header">

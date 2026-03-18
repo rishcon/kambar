@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, type CSSProperties } from "react";
 import { MessageSquare, Users, Plus, UserPlus } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useChatStore } from "@/store/chatStore";
@@ -101,9 +101,9 @@ export function GroupBar() {
 
   return (
     <>
-      <aside className="group-bar group-bar--steppe scrollbar-hide">
+      <aside className="group-bar group-bar--steppe scrollbar-hide motion-panel-enter">
         <div className="flex flex-col items-center gap-3 pt-1">
-          <div className="group-bar__brand">
+          <div className="group-bar__brand motion-rise" style={{ "--motion-index": 0 } as CSSProperties}>
             <img
               src="/logo.png"
               alt="Kambar"
@@ -118,15 +118,16 @@ export function GroupBar() {
         </div>
 
         <div className="flex flex-col gap-3 items-center">
-          {NAV_ITEMS.map((item) => (
-            <NavButton
-              key={item.id}
-              item={item}
-              active={navTab === item.id}
-              onClick={() => setNavTab(item.id)}
-              badge={item.id === "dms" ? dmBadge : item.id === "groups" ? groupBadge : undefined}
-              mention={item.id === "dms" ? dmMention : item.id === "groups" ? groupMention : false}
-            />
+          {NAV_ITEMS.map((item, index) => (
+            <div key={item.id} className="motion-rise" style={{ "--motion-index": index + 1 } as CSSProperties}>
+              <NavButton
+                item={item}
+                active={navTab === item.id}
+                onClick={() => setNavTab(item.id)}
+                badge={item.id === "dms" ? dmBadge : item.id === "groups" ? groupBadge : undefined}
+                mention={item.id === "dms" ? dmMention : item.id === "groups" ? groupMention : false}
+              />
+            </div>
           ))}
         </div>
 
@@ -136,28 +137,32 @@ export function GroupBar() {
           <button
             title="Создать группу"
             onClick={() => setShowCreate(true)}
-            className="group-icon"
+            className="group-icon motion-rise"
             style={{
+              "--motion-index": 3,
               background: "rgba(34, 94, 72, 0.24)",
               color: "#73e2ae",
               border: "1px solid rgba(115, 226, 174, 0.14)",
-            }}
+            } as CSSProperties}
           >
             <Plus className="w-5 h-5" />
           </button>
           <button
             title="Вступить по коду"
             onClick={() => setShowJoin(true)}
-            className="group-icon"
+            className="group-icon motion-rise"
             style={{
+              "--motion-index": 4,
               background: "rgba(41, 78, 120, 0.22)",
               color: "#85c9ff",
               border: "1px solid rgba(133, 201, 255, 0.14)",
-            }}
+            } as CSSProperties}
           >
             <UserPlus className="w-5 h-5" />
           </button>
-          <DesktopDownloadEntry variant="groupbar" />
+          <div className="motion-rise" style={{ "--motion-index": 5 } as CSSProperties}>
+            <DesktopDownloadEntry variant="groupbar" />
+          </div>
         </div>
 
         <div className="mt-auto pb-2" />

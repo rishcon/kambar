@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Hash, Loader2, Crown, ShieldCheck, User, Users } from "lucide-react";
+import { useState, useEffect, type CSSProperties } from "react";
+import { Hash, Loader2, Crown, ShieldCheck, User } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { useAuthStore } from "@/store/authStore";
 import { groupsApi } from "@/api/groups";
@@ -150,7 +150,7 @@ export function ChatPage() {
     <div className="chat-area chat-area--steppe" style={{ background: "transparent" }}>
       <ChatHeader showMembers={showMembers} onToggleMembers={() => setShowMembers((v) => !v)} />
 
-      <div className="px-4 pt-3">
+      <div className="px-4 pt-3 motion-rise" style={{ "--motion-index": 0 } as CSSProperties}>
         {!isGroupSceneVisible && showGroupIncomingBanner && incomingCall && incomingCall.groupId !== activeGroupId && (
           <CallInlineBanner
             title={`Входящий звонок в ${incomingCall.groupName}`}
@@ -175,7 +175,7 @@ export function ChatPage() {
       <div className="flex flex-1 min-h-0">
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {isDmSceneVisible && peer && (
-            <div className="px-4 pb-3 pt-2">
+            <div className="px-4 pb-3 pt-2 motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
               <CallScene
                 open
                 title={peer.username}
@@ -198,7 +198,7 @@ export function ChatPage() {
           )}
 
           {isGroupSceneVisible && (
-            <div className="px-4 pb-3 pt-2">
+            <div className="px-4 pb-3 pt-2 motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
               <CallScene
                 open
                 title={incomingCall?.groupId === activeGroupId ? incomingCall.groupName : activeRoomLabel || activeCallGroupName}
@@ -241,7 +241,7 @@ export function ChatPage() {
         </div>
 
         {showMembers && (
-          <div className="member-panel animate-slide-up">
+          <div className="member-panel animate-slide-up motion-panel-enter motion-panel-enter--right">
             {loadingMembers ? (
               <div className="flex justify-center py-10">
                 <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--primary-light)", opacity: 0.7 }} />
@@ -345,17 +345,20 @@ function EmptyState({ type }: { type: "group" | "room" }) {
       className="chat-area chat-area--steppe flex flex-col items-center justify-center"
       style={{
         background: "transparent",
-        padding: "60px 80px",
+        padding: "32px 40px",
       }}
     >
-      <div className="chat-empty-card text-center">
-        <div className="chat-empty-card__icon mx-auto mb-5 h-16 w-16 rounded-[22px] flex items-center justify-center">
-          <Users className="w-7 h-7" strokeWidth={1.5} />
+      <div className="chat-empty-hero">
+        <div className="chat-empty-hero__art motion-batyr-enter">
+          <img src="/empty-state-batyr.png" alt="Batyr" className="chat-empty-hero__image" />
         </div>
-        <p className="chat-empty-card__title" style={{ fontSize: 20 }}>Выберите группу или диалог</p>
-        <p className="chat-empty-card__text mt-2" style={{ fontSize: 14 }}>
-          Откройте слева нужный чат, и сообщения появятся здесь.
-        </p>
+
+        <div className="chat-empty-card chat-empty-card--hero text-center">
+          <p className="chat-empty-card__title" style={{ fontSize: 22 }}>Выберите группу или диалог</p>
+          <p className="chat-empty-card__text mt-3" style={{ fontSize: 15 }}>
+            Откройте слева нужный чат, и сообщения появятся здесь.
+          </p>
+        </div>
       </div>
     </div>
   );

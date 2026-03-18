@@ -14,6 +14,7 @@ import {
   AtSign,
   LogOut,
   Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -41,19 +42,15 @@ type PasswordForm = z.infer<typeof passwordSchema>;
 type TabId = "profile" | "account";
 
 const TABS = [
-  {
-    id: "profile" as const,
-    label: "Профиль",
-    desc: "Аватар, имя и био",
-    icon: User,
-  },
-  {
-    id: "account" as const,
-    label: "Безопасность",
-    desc: "Почта, логин и пароль",
-    icon: Lock,
-  },
+  { id: "profile" as const, label: "Профиль", desc: "Аватар, имя и био", icon: User },
+  { id: "account" as const, label: "Безопасность", desc: "Почта, логин и пароль", icon: Lock },
 ];
+
+const shellClass =
+  "rounded-[26px] border border-white/10 bg-[linear-gradient(180deg,rgba(18,30,58,0.76),rgba(9,17,34,0.88))] shadow-[0_28px_80px_rgba(0,0,0,0.24)] backdrop-blur-xl";
+
+const cardClass =
+  "rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(231,241,255,0.06),rgba(255,255,255,0.025))] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]";
 
 export function SettingsPage({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
@@ -88,7 +85,7 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
     try {
       const updated = await usersApi.updateMe(data);
       setUser(updated);
-      toast.success("Профиль обновлён");
+      toast.success("Профиль обновлен");
     } catch (e) {
       toast.error(getApiError(e));
     } finally {
@@ -100,7 +97,7 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
     setLoadingPassword(true);
     try {
       await usersApi.changePassword(data.currentPassword, data.newPassword);
-      toast.success("Пароль изменён");
+      toast.success("Пароль изменен");
       passwordForm.reset();
     } catch (e) {
       toast.error(getApiError(e));
@@ -116,7 +113,7 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
     try {
       const updated = await usersApi.uploadAvatar(file);
       setUser(updated);
-      toast.success("Аватар обновлён");
+      toast.success("Аватар обновлен");
     } catch (e) {
       toast.error(getApiError(e));
     } finally {
@@ -132,107 +129,144 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
 
   if (!user) return null;
 
-  return (
-    <div className="h-full overflow-hidden bg-[linear-gradient(180deg,#121319_0%,#0f1015_100%)]">
-      <div className="relative flex h-full overflow-hidden">
-        <div className="pointer-events-none absolute left-[-10%] top-[-10%] h-[32rem] w-[32rem] rounded-full bg-[rgba(86,228,255,0.10)] blur-[120px]" />
-        <div className="pointer-events-none absolute right-[-12%] top-[-14%] h-[36rem] w-[36rem] rounded-full bg-[rgba(110,84,255,0.12)] blur-[140px]" />
+  const previewName = profileForm.watch("nickname") || user.nickname;
+  const previewBio = profileForm.watch("bio")?.trim() || "Описание пока не добавлено.";
 
-        <aside className="relative z-10 flex w-[320px] flex-shrink-0 flex-col border-r border-white/6 bg-[linear-gradient(180deg,rgba(42,43,50,0.92),rgba(27,28,34,0.96))] p-5 backdrop-blur-2xl">
-          <div className="mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#050b19_0%,#0b1430_48%,#081121_100%)] text-white">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-[-7rem] top-[-9rem] h-[22rem] w-[22rem] rounded-full bg-[rgba(141,233,255,0.14)] blur-[110px]" />
+        <div className="absolute right-[-8rem] top-[6%] h-[26rem] w-[26rem] rounded-full bg-[rgba(113,202,255,0.12)] blur-[130px]" />
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-[1380px] px-3 py-3 sm:px-4 md:px-6 md:py-5">
+        <div className="grid items-start gap-5 xl:grid-cols-[320px_1fr]">
+          <aside className={`${shellClass} flex flex-col gap-4 p-4 sm:p-5`}>
+            <div className="flex items-start gap-3">
               {onClose && (
-                <button onClick={onClose} className="btn-icon" title="Назад">
+                <button onClick={onClose} className="btn-icon mt-0.5" title="Назад">
                   <ArrowLeft className="h-4 w-4" />
                 </button>
               )}
               <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-white/30">Настройки</p>
-                <h1 className="font-heading text-[28px] font-extrabold leading-none text-white/95">Профиль</h1>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-white/38">Настройки</p>
+                <h1 className="mt-1 font-heading text-[28px] font-extrabold leading-none text-white/95">Аккаунт</h1>
+                <p className="mt-2 text-sm leading-6 text-white/44">
+                  Профиль, безопасность и основные данные аккаунта.
+                </p>
               </div>
             </div>
-          </div>
 
-          <div className="mb-5 rounded-[28px] border border-white/8 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-            <div className="flex items-center gap-4">
-              <div className="relative flex-shrink-0">
-                <Avatar src={user.avatar_url} name={user.nickname} size="xl" />
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={loadingAvatar}
-                  className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#202128] bg-[linear-gradient(180deg,#68eaff,#4dd0ff)] text-[#0a1822] shadow-[0_10px_20px_rgba(86,228,255,0.30)]"
-                  title="Изменить аватар"
-                >
-                  <Camera className="h-4 w-4" />
-                </button>
-                <input ref={fileInputRef} type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[18px] font-bold text-white/95">{user.nickname}</p>
-                <p className="truncate text-sm text-white/38">@{user.username}</p>
-                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/8 bg-white/5 px-3 py-1.5 text-xs text-white/55">
-                  <Sparkles className="h-3.5 w-3.5 text-[#8decff]" />
-                  JPG, PNG, WebP
+            <div className={`${cardClass} p-4`}>
+              <div className="flex items-center gap-4">
+                <div className="relative flex-shrink-0">
+                  <Avatar src={user.avatar_url} name={user.nickname} size="xl" />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={loadingAvatar}
+                    className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(143,233,255,0.24)] bg-[linear-gradient(180deg,#7cd9ff,#4b9ae0)] text-[#061423] shadow-[0_10px_24px_rgba(76,154,224,0.30)]"
+                    title="Изменить аватар"
+                  >
+                    <Camera className="h-4 w-4" />
+                  </button>
+                  <input ref={fileInputRef} type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[18px] font-bold text-white/95">{user.nickname}</p>
+                  <p className="truncate text-sm text-white/40">@{user.username}</p>
+                  <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/56">
+                    <Sparkles className="h-3.5 w-3.5 text-[#8fe9ff]" />
+                    PNG, JPG, WebP
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <nav className="flex flex-col gap-2">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className="flex items-center gap-3 rounded-[20px] border px-4 py-3 text-left transition-all"
-                  style={{
-                    background: isActive ? "linear-gradient(180deg, rgba(77,78,92,0.62), rgba(58,59,72,0.72))" : "rgba(255,255,255,0.03)",
-                    borderColor: isActive ? "rgba(86,228,255,0.14)" : "rgba(255,255,255,0.06)",
-                    boxShadow: isActive ? "0 16px 28px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(86,228,255,0.06)" : "none",
-                  }}
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/6 text-[#8decff]">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white/92">{tab.label}</p>
-                    <p className="text-xs text-white/36">{tab.desc}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
+            <nav className="flex flex-col gap-2">
+              {TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className="rounded-[20px] border px-4 py-3 text-left transition-all"
+                    style={{
+                      background: isActive
+                        ? "linear-gradient(180deg, rgba(44, 78, 120, 0.62), rgba(22, 49, 84, 0.74))"
+                        : "rgba(255,255,255,0.03)",
+                      borderColor: isActive ? "rgba(143,233,255,0.18)" : "rgba(255,255,255,0.08)",
+                      boxShadow: isActive
+                        ? "0 16px 28px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(143,233,255,0.06)"
+                        : "none",
+                    }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/8 bg-white/6 text-[#8fe9ff]">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-white/92">{tab.label}</p>
+                        <p className="text-xs text-white/40">{tab.desc}</p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
 
-          <div className="mt-auto rounded-[24px] border border-white/8 bg-white/4 p-4">
-            <div className="mb-3 flex items-center gap-2 text-white/72">
-              <ShieldCheck className="h-4 w-4 text-[#8decff]" />
-              <span className="text-sm font-semibold">Сессия</span>
+            <div className={`${cardClass} mt-auto p-4`}>
+              <div className="mb-3 flex items-center gap-2 text-white/74">
+                <ShieldCheck className="h-4 w-4 text-[#8fe9ff]" />
+                <span className="text-sm font-semibold">Сессия</span>
+              </div>
+              <p className="mb-4 text-sm leading-6 text-white/42">
+                Если закончили работу на этом устройстве, можно безопасно выйти из аккаунта.
+              </p>
+              <button onClick={handleLogout} className="btn btn-danger w-full">
+                <LogOut className="h-4 w-4" />
+                Выйти из аккаунта
+              </button>
             </div>
-            <p className="mb-4 text-sm leading-6 text-white/42">Если закончили работу на этом устройстве, можно безопасно выйти из аккаунта.</p>
-            <button onClick={handleLogout} className="btn btn-danger w-full">
-              <LogOut className="h-4 w-4" />
-              Выйти из аккаунта
-            </button>
-          </div>
-        </aside>
+          </aside>
 
-        <main className="relative z-10 flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[980px] flex-col gap-6 px-6 py-8 md:px-8">
-            {activeTab === "profile" && (
-              <div className="animate-fade-in">
-                <div className="mb-6">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-white/30">Профиль</p>
-                  <h2 className="mt-2 font-heading text-[38px] font-extrabold leading-none text-white/95">Публичный профиль</h2>
-                  <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-white/42">Настройте отображаемое имя, описание профиля и проверьте, как аккаунт выглядит в приложении.</p>
+          <main className={`${shellClass} overflow-hidden`}>
+            <div className="border-b border-white/8 px-4 py-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-white/35">
+                    {activeTab === "profile" ? "Профиль" : "Безопасность"}
+                  </p>
+                  <h2 className="mt-2 font-heading text-[30px] font-extrabold leading-none text-white/95 sm:text-[38px]">
+                    {activeTab === "profile" ? "Публичный профиль" : "Аккаунт и доступ"}
+                  </h2>
+                  <p className="mt-3 max-w-[760px] text-[15px] leading-7 text-white/44">
+                    {activeTab === "profile"
+                      ? "Настройте отображаемое имя, био и проверьте, как профиль выглядит для других пользователей."
+                      : "Проверьте логин и email, а также обновите пароль, если нужно усилить безопасность аккаунта."}
+                  </p>
                 </div>
 
-                <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-                  <section className="rounded-[28px] border border-white/8 bg-[linear-gradient(180deg,rgba(47,48,56,0.62),rgba(31,32,40,0.78))] p-6 shadow-[0_24px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+                <div className={`${cardClass} flex items-center gap-3 px-4 py-3`}>
+                  <Avatar src={user.avatar_url} name={user.nickname} size="md" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white/92">{user.nickname}</p>
+                    <p className="truncate text-xs text-white/45">@{user.username}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-y-auto p-4 sm:p-6 lg:p-8">
+              {activeTab === "profile" && (
+                <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+                  <section className={`${cardClass} p-5 sm:p-6`}>
                     <div className="mb-5">
                       <h3 className="text-[18px] font-bold text-white/94">Основная информация</h3>
-                      <p className="mt-2 text-sm text-white/40">Эти данные увидят другие участники групп и диалогов.</p>
+                      <p className="mt-2 text-sm text-white/40">
+                        Эти данные отображаются в профиле, чатах и карточках пользователя.
+                      </p>
                     </div>
 
                     <form onSubmit={profileForm.handleSubmit(handleProfileSave)} className="flex flex-col gap-4">
@@ -245,12 +279,11 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
                       <div className="flex flex-col gap-1.5">
                         <label className="k-label">О себе</label>
                         <textarea
-                          className="k-input resize-none"
-                          rows={5}
+                          className="k-input min-h-[150px] resize-y"
                           placeholder="Пара слов о себе, статус или короткое описание"
                           {...profileForm.register("bio")}
                         />
-                        <p className="text-xs text-white/30">До 500 символов. Можно оставить пустым.</p>
+                        <p className="text-xs text-white/30">До 500 символов. Поле можно оставить пустым.</p>
                       </div>
 
                       <div className="flex justify-end pt-2">
@@ -261,50 +294,43 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
                     </form>
                   </section>
 
-                  <section className="rounded-[28px] border border-white/8 bg-[linear-gradient(180deg,rgba(43,44,52,0.62),rgba(28,29,36,0.78))] p-6 shadow-[0_24px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl">
-                    <div className="mb-5 flex items-center gap-4">
-                      <Avatar src={user.avatar_url} name={user.nickname} size="xl" />
-                      <div>
-                        <p className="text-[18px] font-bold text-white/95">{profileForm.watch("nickname") || user.nickname}</p>
-                        <p className="text-sm text-white/36">@{user.username}</p>
+                  <section className="flex flex-col gap-6">
+                    <div className={`${cardClass} p-5 sm:p-6`}>
+                      <div className="mb-5 flex items-center gap-4">
+                        <Avatar src={user.avatar_url} name={user.nickname} size="xl" />
+                        <div className="min-w-0">
+                          <p className="truncate text-[18px] font-bold text-white/95">{previewName}</p>
+                          <p className="text-sm text-white/36">@{user.username}</p>
+                        </div>
+                      </div>
+
+                      <div className={`${cardClass} p-4`}>
+                        <div className="mb-2 flex items-center gap-2 text-white/72">
+                          <AtSign className="h-4 w-4 text-[#8fe9ff]" />
+                          <span className="text-sm font-semibold">Профиль</span>
+                        </div>
+                        <p className="text-sm leading-7 text-white/44">{previewBio}</p>
                       </div>
                     </div>
 
-                    <div className="space-y-4">
-                      <div className="rounded-[20px] border border-white/8 bg-white/4 p-4">
-                        <div className="mb-2 flex items-center gap-2 text-white/72">
-                          <AtSign className="h-4 w-4 text-[#8decff]" />
-                          <span className="text-sm font-semibold">Профиль</span>
-                        </div>
-                        <p className="text-sm leading-7 text-white/42">
-                          {profileForm.watch("bio")?.trim() || "Описание пока не добавлено."}
-                        </p>
+                    <div className={`${cardClass} p-5 sm:p-6`}>
+                      <div className="mb-2 flex items-center gap-2 text-white/72">
+                        <Mail className="h-4 w-4 text-[#8fe9ff]" />
+                        <span className="text-sm font-semibold">Контакт</span>
                       </div>
-
-                      <div className="rounded-[20px] border border-white/8 bg-white/4 p-4">
-                        <div className="mb-2 flex items-center gap-2 text-white/72">
-                          <Mail className="h-4 w-4 text-[#8decff]" />
-                          <span className="text-sm font-semibold">Контакт</span>
-                        </div>
-                        <p className="text-sm text-white/64">{user.email}</p>
-                        <p className="mt-2 text-xs text-white/34">{user.is_email_verified ? "Email подтверждён" : "Email ещё не подтверждён"}</p>
+                      <p className="text-sm text-white/72">{user.email}</p>
+                      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[rgba(121,220,181,0.16)] bg-[rgba(121,220,181,0.10)] px-3 py-1 text-[11px] font-semibold text-[#a9f0cb]">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {user.is_email_verified ? "Email подтвержден" : "Email еще не подтвержден"}
                       </div>
                     </div>
                   </section>
                 </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === "account" && (
-              <div className="animate-fade-in">
-                <div className="mb-6">
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-white/30">Безопасность</p>
-                  <h2 className="mt-2 font-heading text-[38px] font-extrabold leading-none text-white/95">Аккаунт и доступ</h2>
-                  <p className="mt-3 max-w-[640px] text-[15px] leading-7 text-white/42">Проверьте почту и логин, а также обновите пароль, если хотите усилить безопасность аккаунта.</p>
-                </div>
-
+              {activeTab === "account" && (
                 <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
-                  <section className="rounded-[28px] border border-white/8 bg-[linear-gradient(180deg,rgba(43,44,52,0.62),rgba(28,29,36,0.78))] p-6 shadow-[0_24px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+                  <section className={`${cardClass} p-5 sm:p-6`}>
                     <h3 className="mb-5 text-[18px] font-bold text-white/94">Данные аккаунта</h3>
                     <div className="space-y-4">
                       <InfoRow label="Логин" value={`@${user.username}`} icon={<AtSign className="h-4 w-4" />} />
@@ -312,16 +338,18 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
                         label="Email"
                         value={user.email}
                         icon={<Mail className="h-4 w-4" />}
-                        badge={user.is_email_verified ? "подтверждён" : "не подтверждён"}
+                        badge={user.is_email_verified ? "подтвержден" : "не подтвержден"}
                         badgeTone={user.is_email_verified ? "success" : "warning"}
                       />
                     </div>
                   </section>
 
-                  <section className="rounded-[28px] border border-white/8 bg-[linear-gradient(180deg,rgba(47,48,56,0.62),rgba(31,32,40,0.78))] p-6 shadow-[0_24px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+                  <section className={`${cardClass} p-5 sm:p-6`}>
                     <div className="mb-5">
                       <h3 className="text-[18px] font-bold text-white/94">Изменить пароль</h3>
-                      <p className="mt-2 text-sm text-white/40">Используйте длинный пароль, который не повторяется в других сервисах.</p>
+                      <p className="mt-2 text-sm text-white/40">
+                        Используйте длинный пароль, который не повторяется в других сервисах.
+                      </p>
                     </div>
 
                     <form onSubmit={passwordForm.handleSubmit(handlePasswordChange)} className="flex flex-col gap-4">
@@ -352,10 +380,10 @@ export function SettingsPage({ onClose }: { onClose?: () => void }) {
                     </form>
                   </section>
                 </div>
-              </div>
-            )}
-          </div>
-        </main>
+              )}
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );
@@ -375,20 +403,20 @@ function InfoRow({
   badgeTone?: "success" | "warning";
 }) {
   return (
-    <div className="rounded-[20px] border border-white/8 bg-white/4 p-4">
+    <div className={`${cardClass} p-4`}>
       <div className="mb-2 flex items-center gap-2 text-white/72">
-        <span className="text-[#8decff]">{icon}</span>
+        <span className="text-[#8fe9ff]">{icon}</span>
         <span className="text-sm font-semibold">{label}</span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <p className="min-w-0 flex-1 break-all text-sm text-white/88">{value}</p>
         {badge && (
           <span
-            className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]"
+            className="inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]"
             style={{
-              background: badgeTone === "success" ? "rgba(63,242,164,0.12)" : "rgba(242,187,85,0.12)",
-              color: badgeTone === "success" ? "#8ff0c0" : "#f0c56a",
-              border: `1px solid ${badgeTone === "success" ? "rgba(63,242,164,0.18)" : "rgba(242,187,85,0.18)"}`,
+              background: badgeTone === "success" ? "rgba(63,242,164,0.12)" : "rgba(143,233,255,0.12)",
+              color: badgeTone === "success" ? "#8ff0c0" : "#a9eaff",
+              border: `1px solid ${badgeTone === "success" ? "rgba(63,242,164,0.18)" : "rgba(143,233,255,0.18)"}`,
             }}
           >
             {badge}

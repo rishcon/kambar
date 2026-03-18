@@ -45,15 +45,12 @@ function ProtectedLayout() {
       <UserProfilePanel />
 
       <div className="app-shell app-shell--steppe">
-        <div className="app-shell__media" aria-hidden="true">
-          <img
-            className="app-shell__bg"
-            src="/auth/login-steppe.gif"
-            alt=""
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
+        <div className="app-shell__ambient" aria-hidden="true">
+          <span className="app-shell__skyglow" />
+          <span className="app-shell__horizon" />
+          <span className="app-shell__ornament app-shell__ornament--left" />
+          <span className="app-shell__ornament app-shell__ornament--right" />
+          <span className="app-shell__texture" />
         </div>
         <div className="app-shell__overlay" aria-hidden="true" />
         <div className="app-shell__vignette" aria-hidden="true" />

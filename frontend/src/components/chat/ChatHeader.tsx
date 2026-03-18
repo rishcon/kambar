@@ -124,7 +124,7 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
     return (
       <>
         <div
-          className="chat-header cursor-pointer group"
+          className="chat-header motion-header-enter cursor-pointer group"
           onClick={() => setShowInfo(true)}
           style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
           title="Открыть информацию и медиа"
@@ -234,7 +234,7 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
   return (
     <>
       <div className="flex flex-col">
-        <div className="chat-header">
+        <div className="chat-header motion-header-enter">
           <button
             type="button"
             onClick={() => setShowInfo(true)}

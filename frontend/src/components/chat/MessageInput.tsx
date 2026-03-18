@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo, type CSSProperties, type Ref } from "react";
 import { createPortal } from "react-dom";
 import {
   Send,
@@ -263,7 +263,7 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
   const isImagePending = pendingFile?.type.startsWith("image/");
 
   return (
-    <div className="flex-shrink-0 px-4 pb-5 pt-2 bg-transparent md:px-6">
+    <div className="composer-shell motion-rise flex-shrink-0 px-4 pb-5 pt-2 bg-transparent md:px-6" style={{ "--motion-index": 2 } as CSSProperties}>
       {replyTo && (
         <div className="message-reply-bar">
           <CornerUpLeft className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--t2)" }} />
@@ -531,7 +531,7 @@ function IBtn({
   title: string;
   disabled?: boolean;
   active?: boolean;
-  buttonRef?: React.RefObject<HTMLButtonElement | null>;
+  buttonRef?: Ref<HTMLButtonElement>;
 }) {
   return (
     <button
