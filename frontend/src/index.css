@@ -5342,3 +5342,1258 @@ input::placeholder {
     margin-left: 0;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   SPLIT AUTH SHELL  (auth-shell-*)
+═══════════════════════════════════════════════════════════════ */
+
+.auth-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #080a14;
+}
+
+.auth-shell__frame {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+/* ── Left brand panel ── */
+
+.auth-shell__brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-shell__brand-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.auth-shell__brand-gif {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.62) brightness(0.48);
+}
+
+.auth-shell__brand-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 38% 26%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+    radial-gradient(ellipse at 72% 82%, rgba(99, 102, 241, 0.18) 0%, transparent 44%),
+    linear-gradient(180deg, rgba(6,10,22,0.38) 0%, rgba(6,10,22,0.14) 46%, rgba(6,10,22,0.78) 100%),
+    linear-gradient(100deg, rgba(6,10,22,0.06) 0%, rgba(6,10,22,0.54) 100%);
+}
+
+.auth-shell__brand-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 42px;
+}
+
+.auth-shell__brand-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 60px;
+}
+
+.auth-shell__brand-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(148, 213, 255, 0.58);
+  margin-bottom: 10px;
+}
+
+.auth-shell__brand-title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 8vw, 90px);
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 80px rgba(56, 189, 248, 0.28),
+    0 40px 80px rgba(0, 0, 0, 0.50);
+  margin-bottom: 20px;
+}
+
+.auth-shell__brand-sub {
+  font-size: 15px;
+  line-height: 1.74;
+  color: rgba(200, 226, 255, 0.46);
+  max-width: 340px;
+  margin-bottom: 34px;
+}
+
+.auth-shell__features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.auth-shell__feature {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 17px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.042);
+  backdrop-filter: blur(14px);
+  color: rgba(225, 238, 255, 0.80);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  animation: auth-feat-in 0.44s ease both;
+}
+
+.auth-shell__feature:nth-child(1) { animation-delay: 0.08s; }
+.auth-shell__feature:nth-child(2) { animation-delay: 0.16s; }
+.auth-shell__feature:nth-child(3) { animation-delay: 0.24s; }
+.auth-shell__feature:nth-child(4) { animation-delay: 0.32s; }
+
+@keyframes auth-feat-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.auth-shell__feature svg {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+/* ── Right form panel ── */
+
+.auth-shell__form-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 48px;
+  background:
+    radial-gradient(ellipse at 50% 0%,    rgba(56, 189, 248, 0.055) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 100%,  rgba(99, 102, 241, 0.060) 0%, transparent 50%),
+    linear-gradient(180deg, #0e1020 0%, #0a0b14 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.04);
+  overflow-y: auto;
+}
+
+.auth-shell__card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 38px 34px;
+  border-radius: 32px;
+  border: 1px solid rgba(228, 240, 255, 0.09);
+  background:
+    linear-gradient(160deg, rgba(28, 36, 60, 0.90) 0%, rgba(12, 16, 30, 0.96) 100%);
+  box-shadow:
+    0 48px 100px rgba(0, 0, 0, 0.50),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.auth-shell__card-glow {
+  position: absolute;
+  top: -80px;
+  left: -60px;
+  width: 240px;
+  height: 240px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.10) 0%, transparent 68%);
+  pointer-events: none;
+  filter: blur(20px);
+}
+
+.auth-shell__card--wide {
+  max-width: 480px;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 960px) {
+  .auth-shell__frame {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-shell__brand {
+    min-height: 230px;
+    max-height: 270px;
+  }
+
+  .auth-shell__brand-sub,
+  .auth-shell__features {
+    display: none;
+  }
+
+  .auth-shell__brand-center {
+    padding-bottom: 30px;
+  }
+
+  .auth-shell__brand-title {
+    font-size: 48px;
+  }
+
+  .auth-shell__form-side {
+    padding: 36px 28px 52px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .auth-shell__card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-shell__brand {
+    min-height: 180px;
+    max-height: 180px;
+  }
+
+  .auth-shell__brand-title {
+    font-size: 38px;
+  }
+
+  .auth-shell__brand-content {
+    padding: 26px 22px;
+  }
+
+  .auth-shell__brand-eyebrow {
+    display: none;
+  }
+
+  .auth-shell__form-side {
+    padding: 24px 16px 40px;
+  }
+
+  .auth-shell__card {
+    padding: 28px 22px 24px;
+    border-radius: 26px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NIGHT SKY AMBIENT  —  stars, moon, milky way, aurora, meteors
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Star fields ── */
+
+.app-shell__starfield--sm {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: starTwinkleA 7s ease-in-out infinite;
+  background-image:
+    radial-gradient(circle 0.7px at 3% 7%,  rgba(255,255,255,0.82) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 7% 19%, rgba(255,255,255,0.62) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 11% 3%, rgba(255,255,255,0.74) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 15% 28%,rgba(255,255,255,0.52) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 19% 11%,rgba(255,255,255,0.80) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 23% 38%,rgba(255,255,255,0.48) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 27% 6%, rgba(255,255,255,0.78) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 31% 24%,rgba(255,255,255,0.56) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 35% 14%,rgba(255,255,255,0.70) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 39% 42%,rgba(255,255,255,0.46) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 43% 9%, rgba(255,255,255,0.84) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 47% 31%,rgba(255,255,255,0.58) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 51% 20%,rgba(255,255,255,0.66) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 55% 4%, rgba(255,255,255,0.78) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 59% 35%,rgba(255,255,255,0.44) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 63% 16%,rgba(255,255,255,0.72) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 67% 44%,rgba(255,255,255,0.60) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 71% 8%, rgba(255,255,255,0.82) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 75% 26%,rgba(255,255,255,0.50) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 79% 14%,rgba(255,255,255,0.74) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 83% 38%,rgba(255,255,255,0.54) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 87% 7%, rgba(255,255,255,0.80) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 91% 22%,rgba(255,255,255,0.62) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 95% 12%,rgba(255,255,255,0.76) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 97% 32%,rgba(255,255,255,0.58) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 2% 52%, rgba(255,255,255,0.38) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 8% 63%, rgba(255,255,255,0.34) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 14% 46%,rgba(255,255,255,0.42) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 20% 71%,rgba(255,255,255,0.28) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 26% 57%,rgba(255,255,255,0.36) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 32% 67%,rgba(255,255,255,0.32) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 38% 54%,rgba(255,255,255,0.40) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 44% 74%,rgba(255,255,255,0.26) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 50% 61%,rgba(255,255,255,0.34) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 56% 48%,rgba(255,255,255,0.42) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 62% 70%,rgba(255,255,255,0.28) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 68% 53%,rgba(255,255,255,0.36) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 74% 64%,rgba(255,255,255,0.30) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 80% 49%,rgba(255,255,255,0.38) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 86% 66%,rgba(255,255,255,0.32) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 92% 55%,rgba(255,255,255,0.40) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 96% 72%,rgba(255,255,255,0.24) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 4% 84%, rgba(255,255,255,0.22) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 16% 88%,rgba(255,255,255,0.18) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 28% 82%,rgba(255,255,255,0.20) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 42% 90%,rgba(255,255,255,0.16) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 58% 86%,rgba(255,255,255,0.22) 0%, transparent 100%),
+    radial-gradient(circle 0.5px at 70% 80%,rgba(255,255,255,0.18) 0%, transparent 100%),
+    radial-gradient(circle 0.6px at 84% 87%,rgba(255,255,255,0.16) 0%, transparent 100%);
+}
+
+.app-shell__starfield--md {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: starTwinkleB 11s ease-in-out 1.8s infinite;
+  background-image:
+    radial-gradient(circle 1px   at 5% 10%,  rgba(200,230,255,0.90) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 12% 33%, rgba(255,255,255,0.80) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 18% 6%,  rgba(220,240,255,0.95) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 25% 44%, rgba(255,255,255,0.72) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 33% 18%, rgba(200,225,255,0.88) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 41% 29%, rgba(255,255,255,0.76) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 49% 7%,  rgba(210,240,255,0.92) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 57% 38%, rgba(255,255,255,0.68) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 65% 14%, rgba(220,235,255,0.86) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 73% 28%, rgba(255,255,255,0.78) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 81% 11%, rgba(200,228,255,0.90) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 89% 22%, rgba(255,255,255,0.82) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 96% 16%, rgba(215,238,255,0.88) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 9% 56%,  rgba(255,255,255,0.44) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 22% 66%, rgba(200,220,255,0.36) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 37% 59%, rgba(255,255,255,0.42) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 52% 72%, rgba(210,232,255,0.34) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 66% 55%, rgba(255,255,255,0.38) 0%, transparent 100%),
+    radial-gradient(circle 1.2px at 78% 68%, rgba(200,228,255,0.32) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 90% 60%, rgba(255,255,255,0.40) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 44% 82%, rgba(200,220,255,0.26) 0%, transparent 100%),
+    radial-gradient(circle 1px   at 72% 78%, rgba(255,255,255,0.30) 0%, transparent 100%);
+}
+
+.app-shell__starfield--lg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: starTwinkleC 9s ease-in-out 4s infinite;
+  background-image:
+    radial-gradient(circle 2px   at 8%  13%, rgba(180,230,255,1.00) 0%, rgba(140,200,255,0.28) 60%, transparent 100%),
+    radial-gradient(circle 1.8px at 24% 7%,  rgba(255,248,230,1.00) 0%, rgba(255,230,180,0.28) 60%, transparent 100%),
+    radial-gradient(circle 2px   at 42% 18%, rgba(200,236,255,1.00) 0%, rgba(155,215,255,0.28) 60%, transparent 100%),
+    radial-gradient(circle 1.8px at 60% 5%,  rgba(255,255,248,1.00) 0%, rgba(218,218,255,0.28) 60%, transparent 100%),
+    radial-gradient(circle 2px   at 76% 20%, rgba(228,245,255,1.00) 0%, rgba(155,210,255,0.28) 60%, transparent 100%),
+    radial-gradient(circle 2.2px at 91% 9%,  rgba(255,248,235,1.00) 0%, rgba(255,222,172,0.28) 60%, transparent 100%),
+    radial-gradient(circle 1.8px at 34% 34%, rgba(200,242,255,1.00) 0%, rgba(148,220,255,0.28) 60%, transparent 100%),
+    radial-gradient(circle 2px   at 84% 31%, rgba(255,252,235,1.00) 0%, rgba(228,210,255,0.28) 60%, transparent 100%),
+    radial-gradient(circle 1.6px at 15% 46%, rgba(220,240,255,1.00) 0%, rgba(160,215,255,0.22) 60%, transparent 100%),
+    radial-gradient(circle 1.8px at 54% 43%, rgba(255,250,240,1.00) 0%, rgba(240,220,200,0.22) 60%, transparent 100%);
+}
+
+/* ── Moon ── */
+
+.app-shell__moon {
+  position: absolute;
+  top: 5%;
+  right: 14%;
+  width: 72px;
+  height: 72px;
+  z-index: 0;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 38% 38%, rgba(242, 250, 255, 0.28) 0%, rgba(195, 228, 255, 0.14) 40%, transparent 70%);
+  box-shadow:
+    0 0 50px rgba(155, 215, 255, 0.14),
+    0 0 110px rgba(100, 180, 255, 0.08),
+    0 0 180px rgba(80, 150, 255, 0.05);
+  animation: moonPulse 11s ease-in-out infinite;
+}
+
+/* ── Milky Way band ── */
+
+.app-shell__milkyway {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 28% at 62% 18%,  rgba(120, 158, 220, 0.07) 0%, transparent 100%),
+    radial-gradient(ellipse 40% 16% at 34% 24%,  rgba(160, 130, 220, 0.05) 0%, transparent 100%),
+    radial-gradient(ellipse 50% 20% at 78% 28%,  rgba(90, 140, 210, 0.05) 0%, transparent 100%);
+  filter: blur(4px);
+  opacity: 0.85;
+  animation: milkywayDrift 40s ease-in-out infinite;
+}
+
+/* ── Aurora ── */
+
+.app-shell__aurora {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 26% 100%, rgba(22, 162, 118, 0.10) 0%, transparent 52%),
+    radial-gradient(ellipse at 74% 100%, rgba(42, 86, 215, 0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(75, 38, 175, 0.07) 0%, transparent 44%);
+  filter: blur(8px);
+  animation: auroraShimmer 24s ease-in-out infinite;
+}
+
+/* ── Shooting stars (meteors) ── */
+
+.app-shell__meteor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-shell__meteor::after {
+  content: '';
+  position: absolute;
+  width: 180px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(190,228,255,0.55) 35%, transparent 100%);
+  border-radius: 999px;
+  transform-origin: right center;
+  transform: rotate(-32deg);
+  box-shadow: 0 0 6px rgba(190,228,255,0.4), 0 0 14px rgba(190,228,255,0.2);
+}
+
+.app-shell__meteor--1 {
+  top: 9%;
+  left: 5%;
+  animation: meteorFly1 18s ease-in 5s infinite;
+}
+
+.app-shell__meteor--2 {
+  top: 16%;
+  left: 38%;
+  animation: meteorFly2 22s ease-in 13s infinite;
+}
+
+.app-shell__meteor--3 {
+  top: 4%;
+  right: 18%;
+  animation: meteorFly3 28s ease-in 20s infinite;
+}
+
+/* ── Keyframes ── */
+
+@keyframes starTwinkleA {
+  0%, 100% { opacity: 0.92; }
+  50%       { opacity: 0.40; }
+}
+
+@keyframes starTwinkleB {
+  0%, 100% { opacity: 0.88; }
+  30%       { opacity: 0.22; }
+  70%       { opacity: 0.82; }
+}
+
+@keyframes starTwinkleC {
+  0%, 100% { opacity: 1.00; }
+  25%       { opacity: 0.45; }
+  75%       { opacity: 0.88; }
+}
+
+@keyframes moonPulse {
+  0%, 100% {
+    opacity: 0.82;
+    box-shadow: 0 0 50px rgba(155,215,255,0.14), 0 0 110px rgba(100,180,255,0.08);
+  }
+  50% {
+    opacity: 1.00;
+    box-shadow: 0 0 70px rgba(155,215,255,0.20), 0 0 150px rgba(100,180,255,0.12);
+  }
+}
+
+@keyframes milkywayDrift {
+  0%, 100% { transform: translateX(0);      opacity: 0.85; }
+  50%       { transform: translateX(-14px); opacity: 0.94; }
+}
+
+@keyframes auroraShimmer {
+  0%, 100% { opacity: 0.88; transform: scaleX(1);    }
+  33%       { opacity: 1.00; transform: scaleX(1.05); }
+  66%       { opacity: 0.78; transform: scaleX(0.96); }
+}
+
+@keyframes meteorFly1 {
+  0%, 78%, 100% { opacity: 0; transform: translate(-80px, -40px); }
+  78.4%         { opacity: 0; transform: translate(-80px, -40px); }
+  78.8%         { opacity: 1;                                      }
+  85%           { opacity: 0; transform: translate(320px, 160px);  }
+}
+
+@keyframes meteorFly2 {
+  0%, 65%, 100% { opacity: 0; transform: translate(0, 0);         }
+  65.4%         { opacity: 1;                                      }
+  72%           { opacity: 0; transform: translate(360px, 180px);  }
+}
+
+@keyframes meteorFly3 {
+  0%, 52%, 100% { opacity: 0; transform: translate(0, 0);         }
+  52.4%         { opacity: 1;                                      }
+  59%           { opacity: 0; transform: translate(260px, 130px);  }
+}
+
+/* Reduce motion — disable stars/meteors for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell__starfield--sm,
+  .app-shell__starfield--md,
+  .app-shell__starfield--lg,
+  .app-shell__moon,
+  .app-shell__milkyway,
+  .app-shell__aurora,
+  .app-shell__meteor { animation: none; }
+  .app-shell__meteor { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NIGHT SKY POLISH — Phase 2
+   aurora bar, brand halo, star-specks, hero float, panel shimmer
+═══════════════════════════════════════════════════════════════ */
+
+/* ── App frame: richer horizon inset ── */
+.app-shell--steppe .app-frame--steppe {
+  box-shadow:
+    0 38px 110px rgba(0,0,0,0.38),
+    inset 0 1px 0 rgba(150,220,255,0.12),
+    inset 0 0 80px rgba(40,90,180,0.04),
+    inset 0 -1px 0 rgba(100,160,255,0.06) !important;
+}
+
+/* ── Group bar brand: moon-halo pulse ── */
+.app-shell--steppe .group-bar__brand {
+  overflow: visible;
+}
+
+.app-shell--steppe .group-bar__brand::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(143,233,255,0.22) 0%, transparent 62%);
+  pointer-events: none;
+  z-index: -1;
+  animation: brandHalo 5s ease-in-out infinite;
+}
+
+@keyframes brandHalo {
+  0%,100% { opacity: 0.38; transform: scale(0.90); }
+  50%      { opacity: 0.85; transform: scale(1.20); }
+}
+
+/* ── Active group-icon indicator: aurora gradient + glow ── */
+.app-shell--steppe .group-icon.active::before {
+  background: linear-gradient(180deg, #56e4ff 0%, #a78bfa 52%, #56e4ff 100%) !important;
+  box-shadow: 0 0 12px rgba(86,228,255,0.64), 0 0 22px rgba(167,139,250,0.32) !important;
+  animation: auroraBar 3.5s ease-in-out infinite;
+}
+
+@keyframes auroraBar {
+  0%,100% { box-shadow: 0 0 12px rgba(86,228,255,0.64), 0 0 22px rgba(167,139,250,0.32); }
+  50%      { box-shadow: 0 0 20px rgba(86,228,255,0.95), 0 0 36px rgba(167,139,250,0.50); }
+}
+
+/* ── Active channel card: left aurora accent bar ── */
+.app-shell--steppe .channel-card {
+  position: relative;
+}
+
+.app-shell--steppe .channel-card[data-active="true"]::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #56e4ff 0%, #a78bfa 100%);
+  box-shadow: 0 0 10px rgba(86,228,255,0.55), 0 0 20px rgba(86,228,255,0.22);
+  animation: channelBarGlow 4s ease-in-out infinite;
+}
+
+@keyframes channelBarGlow {
+  0%,100% { opacity: 0.76; }
+  50%      { opacity: 1.00; box-shadow: 0 0 16px rgba(86,228,255,0.80), 0 0 28px rgba(86,228,255,0.36); }
+}
+
+/* ── Own message bubbles: subtle star specks ── */
+.app-shell--steppe .message-bubble--own {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-shell--steppe .message-bubble--own::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 1px   at 82% 16%, rgba(255,255,255,0.55) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 94% 42%, rgba(192,238,255,0.46) 0%, transparent 100%),
+    radial-gradient(circle 1.1px at 88% 74%, rgba(255,255,255,0.36) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 76% 86%, rgba(190,228,255,0.30) 0%, transparent 100%),
+    radial-gradient(circle 0.9px at 96% 64%, rgba(255,255,255,0.28) 0%, transparent 100%);
+  animation: ownBubbleStars 9s ease-in-out infinite;
+}
+
+@keyframes ownBubbleStars {
+  0%,100% { opacity: 1.00; }
+  40%      { opacity: 0.30; }
+  80%      { opacity: 0.85; }
+}
+
+/* ── User panel: top horizon line ── */
+.app-shell--steppe .user-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-shell--steppe .user-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(86,228,255,0.28) 28%,
+    rgba(167,139,250,0.20) 72%,
+    transparent 100%
+  );
+  animation: userPanelAurora 9s ease-in-out infinite;
+}
+
+@keyframes userPanelAurora {
+  0%,100% { opacity: 0.46; transform: scaleX(0.78); }
+  50%      { opacity: 1.00; transform: scaleX(1.00); }
+}
+
+/* ── Hero empty card: subtle float + glow cycle ── */
+.app-shell--steppe .chat-empty-card--hero {
+  animation:
+    heroCardFloat 7s ease-in-out infinite !important;
+}
+
+@keyframes heroCardFloat {
+  0%,100% {
+    box-shadow:
+      0 26px 60px rgba(0,0,0,0.22),
+      0 0 0 1px rgba(223,237,255,0.12),
+      0 0 48px rgba(86,228,255,0.04),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow:
+      0 32px 76px rgba(0,0,0,0.28),
+      0 0 0 1px rgba(143,233,255,0.18),
+      0 0 72px rgba(86,228,255,0.10),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    transform: translateY(-4px);
+  }
+}
+
+/* ── Chat header: star specks top-right ── */
+.app-shell--steppe .chat-header {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-shell--steppe .chat-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle 0.9px at 93% 24%, rgba(255,255,255,0.50) 0%, transparent 100%),
+    radial-gradient(circle 0.7px at 96% 58%, rgba(200,234,255,0.40) 0%, transparent 100%),
+    radial-gradient(circle 1.1px at 90% 76%, rgba(255,255,255,0.34) 0%, transparent 100%),
+    radial-gradient(circle 0.8px at 98% 40%, rgba(180,220,255,0.30) 0%, transparent 100%);
+  animation: headerStarTwinkle 10s ease-in-out 1s infinite;
+}
+
+@keyframes headerStarTwinkle {
+  0%,100% { opacity: 1.00; }
+  35%      { opacity: 0.20; }
+  70%      { opacity: 0.88; }
+}
+
+/* ── Send button: night-glow pulse ── */
+.app-shell--steppe .message-composer__action--send {
+  position: relative;
+}
+
+.app-shell--steppe .message-composer__action--send:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 16px rgba(79,143,203,0.28), 0 0 30px rgba(86,180,255,0.14);
+  animation: sendButtonPulse 5s ease-in-out infinite;
+}
+
+@keyframes sendButtonPulse {
+  0%,100% { box-shadow: 0 0 16px rgba(79,143,203,0.28), 0 0 30px rgba(86,180,255,0.14); }
+  50%      { box-shadow: 0 0 24px rgba(79,143,203,0.54), 0 0 44px rgba(86,180,255,0.28); }
+}
+
+/* ── Channel panel scrollbar: aurora tint ── */
+.app-shell--steppe .ch-panel *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(86,228,255,0.20), rgba(100,80,200,0.16));
+}
+
+.app-shell--steppe .ch-panel *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(86,228,255,0.36), rgba(120,100,230,0.28));
+}
+
+/* ── panel-empty-state icon: cyan pulse ── */
+.app-shell--steppe .panel-empty-state__icon,
+.app-shell--steppe .friends-entry__icon {
+  animation: iconPulse 5s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%,100% { box-shadow: none; }
+  50%      { box-shadow: 0 0 22px rgba(143,233,255,0.22), 0 0 40px rgba(143,233,255,0.10); }
+}
+
+/* ── Reduce motion: disable phase-2 animations ── */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell--steppe .group-bar__brand::after,
+  .app-shell--steppe .group-icon.active::before,
+  .app-shell--steppe .channel-card[data-active="true"]::before,
+  .app-shell--steppe .message-bubble--own::after,
+  .app-shell--steppe .user-panel::before,
+  .app-shell--steppe .chat-empty-card--hero,
+  .app-shell--steppe .chat-header::after,
+  .app-shell--steppe .message-composer__action--send::after,
+  .app-shell--steppe .panel-empty-state__icon,
+  .app-shell--steppe .friends-entry__icon { animation: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FULL UI REDESIGN — Phase 3: Comprehensive Polish
+   Night-sky aesthetic · glass morphism · cyan-aurora accents
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. GROUP BAR: Larger icons, better glow states ── */
+
+.app-shell--steppe .group-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 17px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1.5px solid rgba(255,255,255,0.055);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.07);
+  transition:
+    transform 220ms cubic-bezier(.34,1.56,.64,1),
+    border-radius 220ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.app-shell--steppe .group-icon:hover {
+  border-radius: 14px;
+  border-color: rgba(105,221,255,0.22);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.38), 0 0 18px rgba(105,221,255,0.14), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+.app-shell--steppe .group-icon.active {
+  border-radius: 14px;
+  border-color: rgba(105,221,255,0.38) !important;
+  box-shadow:
+    0 0 0 2px rgba(105,221,255,0.16),
+    0 6px 22px rgba(0,0,0,0.40),
+    inset 0 1px 0 rgba(255,255,255,0.16) !important;
+}
+
+/* Brand logo: stronger glow ring */
+.app-shell--steppe .group-bar__brand {
+  box-shadow:
+    0 0 0 1.5px rgba(105,221,255,0.28),
+    0 0 26px rgba(105,221,255,0.18),
+    0 4px 18px rgba(0,0,0,0.42) !important;
+  border-radius: 17px;
+}
+
+/* Separator: aurora gradient rule */
+.app-shell--steppe .group-bar-separator {
+  margin: 2px 11px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(105,221,255,0.22),
+    rgba(167,139,250,0.16),
+    transparent
+  ) !important;
+  border: none;
+}
+
+/* ── 2. CHANNEL PANEL: Hero, section labels, cards ── */
+
+/* Hero: bottom gradient divider line */
+.app-shell--steppe .ch-panel__hero--steppe {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.app-shell--steppe .ch-panel__hero--steppe::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(105,221,255,0.24),
+    rgba(167,139,250,0.18),
+    transparent
+  );
+}
+
+/* Eyebrow badge: pill shape with cyan tint */
+.app-shell--steppe .ch-panel__hero-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 100px;
+  background: rgba(105,221,255,0.09);
+  border: 1px solid rgba(105,221,255,0.20);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(105,221,255,0.82);
+  backdrop-filter: blur(6px);
+}
+
+/* Section labels: accent-tinted with trailing rule */
+.app-shell--steppe .ch-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(140,164,200,0.60);
+}
+
+.app-shell--steppe .ch-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(105,221,255,0.14), transparent);
+}
+
+/* Channel cards: polished hover + active */
+.app-shell--steppe .channel-card {
+  border-radius: 11px;
+  padding: 8px 10px;
+  border: 1.5px solid transparent;
+  margin-bottom: 2px;
+  gap: 10px;
+}
+
+.app-shell--steppe .channel-card:hover {
+  background: linear-gradient(135deg, rgba(105,221,255,0.055), rgba(167,139,250,0.030)) !important;
+  border-color: rgba(105,221,255,0.12) !important;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.22) !important;
+}
+
+.app-shell--steppe .channel-card[data-active="true"] {
+  background: linear-gradient(135deg, rgba(105,221,255,0.11), rgba(167,139,250,0.07)) !important;
+  border-color: rgba(105,221,255,0.24) !important;
+  box-shadow: 0 2px 18px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+
+/* Channel card avatar: bigger, better border */
+.app-shell--steppe .channel-card__avatar {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 13px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border: 1.5px solid rgba(255,255,255,0.09) !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.30) !important;
+  flex-shrink: 0;
+}
+
+.app-shell--steppe .channel-card[data-active="true"] .channel-card__avatar {
+  border-color: rgba(105,221,255,0.28) !important;
+  box-shadow: 0 0 14px rgba(105,221,255,0.18), 0 3px 14px rgba(0,0,0,0.32) !important;
+}
+
+/* Channel card typography */
+.app-shell--steppe .channel-card__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.008em;
+}
+
+.app-shell--steppe .channel-card__meta {
+  font-size: 11px;
+  color: rgba(140,164,200,0.52);
+  margin-top: 1px;
+}
+
+/* Unread badge glow */
+.app-shell--steppe .channel-card__badge {
+  background: linear-gradient(135deg, rgba(105,221,255,0.90), rgba(90,150,230,0.85)) !important;
+  color: rgba(5,15,35,1) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(105,221,255,0.30) !important;
+}
+
+/* ── 3. FRIENDS ENTRY: More prominent styling ── */
+
+.app-shell--steppe .friends-entry {
+  border-radius: 11px;
+  border: 1.5px solid rgba(105,221,255,0.12) !important;
+  background: linear-gradient(135deg, rgba(105,221,255,0.05), rgba(167,139,250,0.03)) !important;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  gap: 10px;
+}
+
+.app-shell--steppe .friends-entry:hover {
+  border-color: rgba(105,221,255,0.22) !important;
+  background: linear-gradient(135deg, rgba(105,221,255,0.09), rgba(167,139,250,0.06)) !important;
+  box-shadow: 0 3px 16px rgba(0,0,0,0.26) !important;
+}
+
+.app-shell--steppe .friends-entry__icon {
+  background: linear-gradient(145deg, rgba(105,221,255,0.15), rgba(167,139,250,0.10)) !important;
+  border: 1.5px solid rgba(105,221,255,0.20) !important;
+}
+
+.app-shell--steppe .friends-entry__title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.app-shell--steppe .friends-entry__meta {
+  font-size: 11px;
+  color: rgba(140,164,200,0.52);
+}
+
+/* ── 4. ACTIVE ROOM CHIP: Premium glass indicator ── */
+
+.app-shell--steppe .active-room-chip {
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(105,221,255,0.22) !important;
+  background: linear-gradient(135deg, rgba(105,221,255,0.11), rgba(167,139,250,0.08)) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: rgba(190,230,255,0.92) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+  transition: all 0.18s ease !important;
+}
+
+.app-shell--steppe .active-room-chip:hover {
+  border-color: rgba(105,221,255,0.38) !important;
+  box-shadow: 0 3px 16px rgba(105,221,255,0.14), 0 2px 12px rgba(0,0,0,0.30) !important;
+}
+
+.app-shell--steppe .active-room-chip__icon {
+  color: rgba(105,221,255,0.88) !important;
+}
+
+/* ── 5. USER PANEL: Premium glass, better typography ── */
+
+.app-shell--steppe .user-panel {
+  border-top: 1px solid rgba(105,221,255,0.12) !important;
+  background: linear-gradient(180deg, rgba(12,20,38,0.72), rgba(7,13,26,0.85)) !important;
+  backdrop-filter: blur(14px) saturate(1.3) !important;
+}
+
+.app-shell--steppe .user-panel__name {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.app-shell--steppe .user-panel__status {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ── 6. CHAT HEADER: Stronger glass and border ── */
+
+.app-shell--steppe .chat-header {
+  border-bottom: 1px solid rgba(105,221,255,0.12) !important;
+  background: linear-gradient(180deg, rgba(14,24,44,0.84), rgba(9,17,34,0.72)) !important;
+  backdrop-filter: blur(24px) saturate(1.5) !important;
+  box-shadow: 0 1px 24px rgba(0,0,0,0.32) !important;
+}
+
+/* ── 7. MESSAGE BUBBLES: More refined & vivid ── */
+
+/* Own message: deeper blue-cyan gradient */
+.app-shell--steppe .message-bubble--own {
+  background: linear-gradient(160deg, rgba(28,68,118,0.96), rgba(18,44,88,0.98)) !important;
+  border: 1.5px solid rgba(105,221,255,0.20) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.32), inset 0 1px 0 rgba(105,221,255,0.08) !important;
+}
+
+/* Other message: dark glass */
+.app-shell--steppe .message-bubble--other {
+  background: linear-gradient(160deg, rgba(26,36,62,0.88), rgba(16,24,46,0.94)) !important;
+  border: 1.5px solid rgba(255,255,255,0.07) !important;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03) !important;
+}
+
+/* Message avatar: stronger shadow */
+.app-shell--steppe .message-avatar-shell {
+  border: 1.5px solid rgba(105,221,255,0.12) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.42) !important;
+}
+
+/* Message text: slightly tighter leading */
+.app-shell--steppe .message-bubble__text {
+  font-size: 14.5px !important;
+  line-height: 1.58 !important;
+}
+
+/* Replied chip: left cyan accent border */
+.app-shell--steppe .message-replied-chip {
+  border-left: 3px solid rgba(105,221,255,0.50) !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-radius: 0 10px 10px 0 !important;
+  background: rgba(105,221,255,0.06) !important;
+  padding: 5px 10px 5px 9px !important;
+}
+
+.app-shell--steppe .message-replied-chip__author {
+  color: rgba(105,221,255,0.88) !important;
+}
+
+/* ── 8. MESSAGE TOOLS: Better glass hover panel ── */
+
+.app-shell--steppe .message-tools {
+  background: linear-gradient(135deg, rgba(14,22,42,0.95), rgba(10,16,34,0.92)) !important;
+  border: 1.5px solid rgba(105,221,255,0.16) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.50), 0 0 0 1px rgba(0,0,0,0.25) !important;
+  border-radius: 12px !important;
+}
+
+/* ── 9. COMPOSER SHELL & REPLY BAR: Premium glass ── */
+
+/* Reply bar: cyan left accent */
+.app-shell--steppe .message-reply-bar {
+  background: linear-gradient(180deg, rgba(16,26,48,0.92), rgba(12,20,40,0.96)) !important;
+  border-color: rgba(105,221,255,0.14) !important;
+  border-bottom: none !important;
+}
+
+.app-shell--steppe .message-reply-bar__line {
+  background: linear-gradient(180deg, rgba(105,221,255,0.90), rgba(167,139,250,0.70)) !important;
+  box-shadow: 0 0 8px rgba(105,221,255,0.35) !important;
+}
+
+.app-shell--steppe .message-reply-bar__author {
+  color: rgba(105,221,255,0.88) !important;
+  font-weight: 700 !important;
+}
+
+/* Composer: richer glass, vivid focus glow */
+.app-shell--steppe .message-composer,
+.app-shell--steppe .message-composer--attached {
+  background: linear-gradient(180deg, rgba(18,30,54,0.90), rgba(12,22,42,0.96)) !important;
+  border: 1.5px solid rgba(105,221,255,0.13) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.34), inset 0 1px 0 rgba(105,221,255,0.06) !important;
+}
+
+.app-shell--steppe .message-composer[data-focused="true"],
+.app-shell--steppe .message-composer--attached[data-focused="true"] {
+  border-color: rgba(105,221,255,0.30) !important;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.40),
+    0 0 0 3px rgba(105,221,255,0.08),
+    inset 0 1px 0 rgba(105,221,255,0.10) !important;
+}
+
+/* Textarea: slightly warmer text */
+.app-shell--steppe .message-composer__textarea {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  color: rgba(220,236,255,0.94) !important;
+}
+
+.app-shell--steppe .message-composer__textarea::placeholder {
+  color: rgba(140,164,200,0.38) !important;
+}
+
+/* Send button: stronger gradient + glow */
+.app-shell--steppe .message-composer__action--send {
+  background: linear-gradient(135deg, rgba(105,221,255,0.92), rgba(80,148,230,0.88)) !important;
+  border: 1.5px solid rgba(105,221,255,0.50) !important;
+  box-shadow: 0 4px 20px rgba(105,221,255,0.32), inset 0 1px 0 rgba(255,255,255,0.28) !important;
+  transition: transform 140ms ease, box-shadow 140ms ease !important;
+}
+
+.app-shell--steppe .message-composer__action--send:hover {
+  transform: scale(1.07) !important;
+  box-shadow: 0 6px 28px rgba(105,221,255,0.48), inset 0 1px 0 rgba(255,255,255,0.38) !important;
+}
+
+.app-shell--steppe .message-composer__action--send:active {
+  transform: scale(0.95) !important;
+}
+
+/* Mention picker: deep glass */
+.app-shell--steppe .mention-picker {
+  background: linear-gradient(180deg, rgba(14,22,42,0.97), rgba(10,16,34,0.99)) !important;
+  border: 1.5px solid rgba(105,221,255,0.18) !important;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.60), 0 0 0 1px rgba(0,0,0,0.30) !important;
+  border-radius: 14px !important;
+}
+
+.app-shell--steppe .mention-picker__item[data-active="true"] {
+  background: rgba(105,221,255,0.12) !important;
+}
+
+/* ── 10. BTN-ICON: Better hover state ── */
+
+.app-shell--steppe .btn-icon {
+  border-radius: 8px;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.app-shell--steppe .btn-icon:hover {
+  background: rgba(105,221,255,0.10) !important;
+  color: rgba(143,230,255,0.92) !important;
+}
+
+/* ── 11. MEMBER PANEL: Better background + borders ── */
+
+.app-shell--steppe .member-panel {
+  background: linear-gradient(180deg, rgba(10,18,34,0.65), rgba(7,13,26,0.58)) !important;
+  border-left: 1px solid rgba(105,221,255,0.09) !important;
+}
+
+.app-shell--steppe .member-item:hover {
+  background: rgba(105,221,255,0.065) !important;
+  border-radius: 9px;
+}
+
+/* ── 12. EMPTY STATE CARD: Premium glass card ── */
+
+.app-shell--steppe .chat-empty-card {
+  background: linear-gradient(145deg, rgba(18,28,52,0.72), rgba(12,20,40,0.66)) !important;
+  border: 1.5px solid rgba(105,221,255,0.14) !important;
+  box-shadow: 0 16px 60px rgba(0,0,0,0.50), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+  backdrop-filter: blur(22px) !important;
+}
+
+.app-shell--steppe .chat-empty-card__icon {
+  background: linear-gradient(145deg, rgba(105,221,255,0.20), rgba(167,139,250,0.14)) !important;
+  border: 1.5px solid rgba(105,221,255,0.26) !important;
+  box-shadow: 0 6px 24px rgba(105,221,255,0.18) !important;
+}
+
+/* ── 13. SCROLLBARS: Thin cyan-tinted thumbs ── */
+
+.app-shell--steppe *::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.app-shell--steppe *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell--steppe *::-webkit-scrollbar-thumb {
+  background: rgba(105,221,255,0.16);
+  border-radius: 4px;
+}
+
+.app-shell--steppe *::-webkit-scrollbar-thumb:hover {
+  background: rgba(105,221,255,0.30);
+}
+
+/* ── 14. DATE SEPARATOR: Starfield divider ── */
+
+.app-shell--steppe .message-date-separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px;
+  margin: 10px 0;
+}
+
+.app-shell--steppe .message-date-separator::before,
+.app-shell--steppe .message-date-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(105,221,255,0.16), transparent);
+}
+
+.app-shell--steppe .message-date-separator__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(140,164,200,0.50);
+  background: rgba(10,18,36,0.88);
+  border: 1px solid rgba(105,221,255,0.14);
+  padding: 2px 11px;
+  border-radius: 100px;
+  backdrop-filter: blur(8px);
+}
+
+/* ── 15. PANEL EMPTY STATE: Better icon glow ── */
+
+.app-shell--steppe .panel-empty-state {
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.app-shell--steppe .panel-empty-state__icon {
+  background: linear-gradient(145deg, rgba(105,221,255,0.15), rgba(167,139,250,0.10)) !important;
+  border: 1.5px solid rgba(105,221,255,0.20) !important;
+}
+
+/* ── 16. REDUCE MOTION: disable phase-3 transitions ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell--steppe .group-icon,
+  .app-shell--steppe .message-composer__action--send,
+  .app-shell--steppe .active-room-chip,
+  .app-shell--steppe .friends-entry,
+  .app-shell--steppe .channel-card {
+    transition: none !important;
+  }
+}

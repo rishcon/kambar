@@ -43,7 +43,7 @@ export function RegisterPage() {
     <AuthShell
       title="Создать аккаунт"
       description="Заполните несколько полей и получите новое пространство для переписки, звонков и групп."
-      cardClassName="auth-steppe-card--wide"
+      cardClassName="auth-shell__card--wide"
     >
       <form onSubmit={handleSubmit} className="auth-steppe-form">
         <div className="auth-kambar-form-grid">

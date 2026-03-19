@@ -46,6 +46,21 @@ function ProtectedLayout() {
 
       <div className="app-shell app-shell--steppe">
         <div className="app-shell__ambient" aria-hidden="true">
+          {/* Stars */}
+          <span className="app-shell__starfield app-shell__starfield--sm" />
+          <span className="app-shell__starfield app-shell__starfield--md" />
+          <span className="app-shell__starfield app-shell__starfield--lg" />
+          {/* Moon */}
+          <span className="app-shell__moon" />
+          {/* Milky Way band */}
+          <span className="app-shell__milkyway" />
+          {/* Aurora */}
+          <span className="app-shell__aurora" />
+          {/* Meteors */}
+          <span className="app-shell__meteor app-shell__meteor--1" />
+          <span className="app-shell__meteor app-shell__meteor--2" />
+          <span className="app-shell__meteor app-shell__meteor--3" />
+          {/* Existing ambient */}
           <span className="app-shell__skyglow" />
           <span className="app-shell__horizon" />
           <span className="app-shell__ornament app-shell__ornament--left" />
