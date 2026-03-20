@@ -262,7 +262,7 @@ export function useWebSocket() {
   const {
     addMessage, updateMessage, deleteMessage,
     setTyping, setUserStatus, updateMessageReaction,
-    incrementUnread, incrementMention,
+    incrementUnread, incrementMention, updatePollVote
   } = useChatStore();
 
   // Keep a stable ref to the event handler so onmessage always uses the latest version
@@ -329,9 +329,14 @@ export function useWebSocket() {
         updateMessageReaction(p.message_id, p.room_id || "", p.emoji, p.user_id, false);
         break;
       }
+      case "poll.vote": {
+        const p = event.payload as { room_id: string; poll_id: string; option_id: string | null; previous_option_id: string | null; user: { id: string; username: string; nickname: string; avatar_url: string | null } };
+        updatePollVote(p.room_id, p.poll_id, p.option_id, p.previous_option_id, p.user?.id, p.user);
+        break;
+      }
     }
     listeners.forEach((fn) => fn(event));
-  }, [addMessage, updateMessage, deleteMessage, setTyping, setUserStatus, updateMessageReaction, incrementUnread, incrementMention]);
+  }, [addMessage, updateMessage, deleteMessage, setTyping, setUserStatus, updateMessageReaction, incrementUnread, incrementMention, updatePollVote]);
 
   // Always update the ref to point to the latest handler
   handleEventRef.current = handleEvent;

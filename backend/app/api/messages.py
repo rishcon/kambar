@@ -8,7 +8,7 @@ from app.database import get_db
 from app.core.dependencies import get_current_user, get_group_member
 from app.schemas.message import (
     MessageCreate, MessageEdit, MessageResponse, MessageListResponse,
-    AttachmentResponse, ReactionRequest,
+    AttachmentResponse, ReactionRequest, PollVoteRequest
 )
 from app.services import message as message_service
 from app.services.storage import upload_file
@@ -53,6 +53,29 @@ def _serialize_message(msg, current_user_id: uuid.UUID) -> MessageResponse:
             for a in msg.attachments
         ],
         reactions=list(reaction_map.values()),
+        poll={
+            "id": msg.poll.id,
+            "question": msg.poll.question,
+            "options": [
+                {
+                    "id": opt.id,
+                    "text": opt.text,
+                    "votes_count": len(opt.votes),
+                    "user_voted": any(v.user_id == current_user_id for v in opt.votes),
+                    "users_voted": [
+                        {
+                            "id": v.user.id,
+                            "username": v.user.username,
+                            "nickname": v.user.nickname,
+                            "avatar_url": getattr(v.user, "avatar_url", None),
+                        }
+                        for v in opt.votes if v.user
+                    ]
+                }
+                for opt in msg.poll.options
+            ],
+            "total_votes": sum(len(opt.votes) for opt in msg.poll.options)
+        } if getattr(msg, "poll", None) else None,
     )
 
 
@@ -88,13 +111,14 @@ async def send_message(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    if not body.content or not body.content.strip():
+    if (not body.content or not body.content.strip()) and not body.poll:
         from fastapi import HTTPException
         raise HTTPException(400, "Message content cannot be empty")
 
     msg = await message_service.create_message(
         db=db, room_id=room_id, author_id=current_user.id,
-        content=body.content.strip(), reply_to_id=body.reply_to_id,
+        content=body.content.strip() if body.content else None, reply_to_id=body.reply_to_id,
+        poll_data=body.poll.model_dump() if body.poll else None,
     )
     serialized = _serialize_message(msg, current_user.id)
 
@@ -237,6 +261,32 @@ async def remove_reaction(
     await manager.broadcast_room_event(str(room_id), {
         "type": "reaction.remove",
         "payload": {"message_id": str(message_id), "user_id": str(current_user.id), "emoji": emoji},
+    })
+
+
+@router.post("/{room_id}/polls/{poll_id}/vote", status_code=204)
+async def vote_poll(
+    room_id: uuid.UUID,
+    poll_id: uuid.UUID,
+    body: PollVoteRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    prev_opt, current_opt = await message_service.vote_poll_option(db=db, poll_id=poll_id, option_id=body.option_id, user_id=current_user.id)
+    await manager.broadcast_room_event(str(room_id), {
+        "type": "poll.vote",
+        "payload": {
+            "room_id": str(room_id),
+            "poll_id": str(poll_id),
+            "option_id": str(current_opt) if current_opt else None,
+            "previous_option_id": str(prev_opt) if prev_opt else None,
+            "user": {
+                "id": str(current_user.id),
+                "username": current_user.username,
+                "nickname": current_user.nickname,
+                "avatar_url": current_user.avatar_url,
+            }
+        }
     })
 
 

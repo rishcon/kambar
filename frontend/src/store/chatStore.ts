@@ -52,6 +52,7 @@ interface ChatState {
   setTyping: (userId: string, username: string, roomId: string, isTyping: boolean) => void;
   setUserStatus: (userId: string, status: string) => void;
   updateMessageReaction: (messageId: string, roomId: string, emoji: string, userId: string, add: boolean) => void;
+  updatePollVote: (roomId: string, pollId: string, optionId: string | null, previousOptionId: string | null, userId: string, user?: { id: string; username: string; nickname: string; avatar_url: string | null }) => void;
   incrementUnread: (groupId: string) => void;
   incrementMention: (groupId: string) => void;
   clearUnread: (groupId: string) => void;
@@ -176,6 +177,55 @@ export const useChatStore = create<ChatState>((set, get) => ({
       });
       return { messages: { ...s.messages, [roomId]: updated } };
     }),
+  updatePollVote: (roomId, pollId, optionId, previousOptionId, userId, user) =>
+    set((s) => {
+      const msgs = s.messages[roomId];
+      if (!msgs) return s;
+
+      const currentUserId = useAuthStore?.getState?.()?.user?.id;
+      const isCurrentUser = userId === currentUserId;
+      let hasChanges = false;
+
+      const updated = msgs.map((m) => {
+        if (!m.poll || m.poll.id !== pollId) return m;
+        hasChanges = true;
+
+        let totalDelta = 0;
+        const newOptions = m.poll.options.map((o) => {
+          let count = o.votes_count;
+          let voted = o.user_voted;
+          let usersVoted = [...(o.users_voted || [])];
+          
+          if (previousOptionId && o.id === previousOptionId) {
+            count = Math.max(0, count - 1);
+            if (isCurrentUser) voted = false;
+            usersVoted = usersVoted.filter((u) => u.id !== userId);
+            totalDelta -= 1;
+          }
+          
+          if (optionId && o.id === optionId) {
+            count += 1;
+            if (isCurrentUser) voted = true;
+            if (user && !usersVoted.some((u) => u.id === user.id)) usersVoted.push(user);
+            totalDelta += 1;
+          }
+          
+          return { ...o, votes_count: count, user_voted: voted, users_voted: usersVoted };
+        });
+
+        return { 
+          ...m, 
+          poll: { 
+            ...m.poll, 
+            options: newOptions,
+            total_votes: Math.max(0, m.poll.total_votes + totalDelta)
+          } 
+        };
+      });
+
+      return hasChanges ? { messages: { ...s.messages, [roomId]: updated } } : s;
+    }),
+
   incrementUnread: (groupId) =>
     set((s) => ({
       unreadCounts: { ...s.unreadCounts, [groupId]: (s.unreadCounts[groupId] || 0) + 1 },

@@ -5,6 +5,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
 from app.models.message import Message, MessageAttachment, MessageReaction, MessageRead
+from app.models.poll import Poll, PollOption, PollVote
 from app.models.user import User
 from app.core.exceptions import NotFoundError, ForbiddenError
 from app.core.permissions import can_manage_messages
@@ -17,6 +18,7 @@ async def create_message(
     content: str | None = None,
     reply_to_id: uuid.UUID | None = None,
     msg_type: str = "text",
+    poll_data: dict | None = None,
 ) -> Message:
     msg = Message(
         room_id=room_id,
@@ -27,6 +29,21 @@ async def create_message(
     )
     db.add(msg)
     await db.flush()
+
+    if poll_data:
+        poll = Poll(
+            message_id=msg.id,
+            question=poll_data["question"],
+        )
+        db.add(poll)
+        await db.flush()
+        
+        for option_text in poll_data["options"]:
+            opt = PollOption(poll_id=poll.id, text=option_text)
+            db.add(opt)
+            
+        msg.type = "poll"
+
     await db.commit()
     # Reload with relationships
     return await get_message_with_author(db, msg.id)
@@ -40,6 +57,7 @@ async def get_message_with_author(db: AsyncSession, message_id: uuid.UUID) -> Me
             selectinload(Message.author),
             selectinload(Message.attachments),
             selectinload(Message.reactions).selectinload(MessageReaction.user),
+            selectinload(Message.poll).selectinload(Poll.options).selectinload(PollOption.votes).selectinload(PollVote.user),
             selectinload(Message.room),
         )
         .where(Message.id == message_id)
@@ -62,6 +80,7 @@ async def get_messages(
             selectinload(Message.author),
             selectinload(Message.attachments),
             selectinload(Message.reactions).selectinload(MessageReaction.user),
+            selectinload(Message.poll).selectinload(Poll.options).selectinload(PollOption.votes).selectinload(PollVote.user),
         )
         .where(Message.room_id == room_id, Message.is_deleted == False)
         .order_by(Message.created_at.desc())
@@ -258,3 +277,35 @@ async def get_unread_counts(db: AsyncSession, user_id: uuid.UUID) -> dict[str, i
         if count > 0:
             group_counts[gid] = group_counts.get(gid, 0) + count
     return group_counts
+
+
+async def vote_poll_option(db: AsyncSession, poll_id: uuid.UUID, option_id: uuid.UUID, user_id: uuid.UUID) -> tuple[uuid.UUID | None, uuid.UUID | None]:
+    result_opt = await db.execute(
+        select(PollOption).where(PollOption.id == option_id, PollOption.poll_id == poll_id)
+    )
+    opt = result_opt.scalar_one_or_none()
+    if not opt:
+        raise NotFoundError("Poll option not found")
+
+    poll_opts_query = await db.execute(select(PollOption.id).where(PollOption.poll_id == poll_id))
+    poll_opt_ids = [row[0] for row in poll_opts_query.all()]
+
+    previous_option_id = None
+    if poll_opt_ids:
+        old_votes = await db.execute(
+            select(PollVote).where(PollVote.user_id == user_id, PollVote.option_id.in_(poll_opt_ids))
+        )
+        for old_v in old_votes.scalars():
+            previous_option_id = old_v.option_id
+            await db.delete(old_v)
+            
+        await db.flush()
+
+    if previous_option_id == option_id:
+        await db.commit()
+        return previous_option_id, None
+
+    new_vote = PollVote(option_id=option_id, user_id=user_id)
+    db.add(new_vote)
+    await db.commit()
+    return previous_option_id, option_id

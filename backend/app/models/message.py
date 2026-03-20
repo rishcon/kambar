@@ -26,6 +26,7 @@ class Message(Base):
     attachments: Mapped[list["MessageAttachment"]] = relationship(back_populates="message", cascade="all, delete-orphan")
     reactions: Mapped[list["MessageReaction"]] = relationship(back_populates="message", cascade="all, delete-orphan")
     reply_to: Mapped["Message | None"] = relationship("Message", remote_side="Message.id", foreign_keys=[reply_to_id])
+    poll: Mapped["Poll | None"] = relationship("Poll", back_populates="message", cascade="all, delete-orphan", uselist=False)
 
     __table_args__ = (
         Index("idx_messages_room_created", "room_id", "created_at"),

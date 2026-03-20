@@ -1,7 +1,22 @@
 export type UserStatus = "online" | "offline" | "busy" | "invisible";
 export type GroupRole = "owner" | "admin" | "moderator" | "member";
 export type RoomType = "text" | "voice" | "announcement";
-export type MessageType = "text" | "image" | "file" | "system";
+export type MessageType = "text" | "image" | "file" | "system" | "poll";
+
+export interface PollOption {
+  id: string;
+  text: string;
+  votes_count: number;
+  user_voted: boolean;
+  users_voted?: Pick<User, "id" | "username" | "nickname" | "avatar_url">[];
+}
+
+export interface Poll {
+  id: string;
+  question: string;
+  options: PollOption[];
+  total_votes: number;
+}
 
 export interface User {
   id: string;
@@ -92,6 +107,7 @@ export interface Message {
   edited_at: string | null;
   attachments: MessageAttachment[];
   reactions: MessageReaction[];
+  poll?: Poll | null;
 }
 
 export interface VoiceParticipant {

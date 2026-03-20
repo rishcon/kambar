@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { format } from "date-fns";
-import { Edit2, Trash2, Reply, Smile, Download, X, Expand, FileText } from "lucide-react";
+import { Edit2, Trash2, Reply, Smile, Download, X, Expand, FileText, BarChart2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/utils/cn";
 import { formatFileSize } from "@/utils/format";
@@ -9,7 +9,7 @@ import { tokenizeMentions } from "@/utils/mentions";
 import { messagesApi } from "@/api/messages";
 import { useAuthStore } from "@/store/authStore";
 import { useChatStore } from "@/store/chatStore";
-import type { Message, MessageAttachment } from "@/types/models";
+import type { Message, MessageAttachment, Poll } from "@/types/models";
 import { EmojiPicker } from "./EmojiPicker";
 import { useProfileStore } from "@/store/profileStore";
 
@@ -128,6 +128,15 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
     }
   };
 
+  const handlePollVote = async (pollId: string, optionId: string) => {
+    if (!activeRoomId) return;
+    try {
+      await messagesApi.votePoll(activeRoomId, pollId, optionId);
+    } catch {
+      toast.error("Ошибка при голосовании");
+    }
+  };
+
   const hasAttachments = message.attachments.length > 0;
   const shouldShowText = !!message.content && (!hasAttachments || message.content.trim().length > 0);
 
@@ -231,6 +240,10 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
               />
             ) : (
               shouldShowText && <p className="message-bubble__text">{renderMessageContent(message.content ?? "")}</p>
+            )}
+
+            {message.poll && (
+              <PollViewer poll={message.poll} onVote={(optionId) => handlePollVote(message.poll!.id, optionId)} />
             )}
 
             {message.attachments.map((att) => (
@@ -520,5 +533,98 @@ function ImageLightbox({ src, name, onClose }: { src: string; name: string; onCl
       </div>
     </div>,
     document.body,
+  );
+}
+
+function PollViewer({ poll, onVote }: { poll: Poll; onVote: (optionId: string) => void }) {
+  const maxVotes = Math.max(...poll.options.map((o) => o.votes_count));
+
+  return (
+    <div className="mt-2 flex w-full min-w-[280px] max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[rgba(255,255,255,0.03)] pb-3 pt-4">
+      <div className="mb-4 flex items-start gap-3 px-4">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#69ddff,#8b7bff)] shadow-[0_4px_12px_rgba(105,221,255,0.3)]">
+          <BarChart2 className="h-4 w-4 text-[#1a1c23]" />
+        </div>
+        <p className="mt-1 text-[15px] font-bold leading-tight text-white/95">{poll.question}</p>
+      </div>
+
+      <div className="flex flex-col gap-2 px-3">
+        {poll.options.map((option) => {
+          const percentage = poll.total_votes > 0 ? Math.round((option.votes_count / poll.total_votes) * 100) : 0;
+          const isWinner = option.votes_count > 0 && option.votes_count === maxVotes;
+          
+          return (
+            <button
+              key={option.id}
+              onClick={() => onVote(option.id)}
+              className={cn(
+                "group relative flex w-full cursor-pointer flex-col justify-center overflow-hidden rounded-xl border p-3 text-left transition-all",
+                option.user_voted
+                  ? "border-[#69ddff]/40 bg-[#69ddff]/5"
+                  : "border-white/5 bg-white/5 hover:border-white/15 hover:bg-white/10"
+              )}
+            >
+              <div
+                className={cn(
+                  "absolute bottom-0 left-0 top-0 transition-all duration-500",
+                  option.user_voted ? "bg-[#69ddff]/15" : "bg-white/5"
+                )}
+                style={{ width: `${percentage}%` }}
+              />
+              <div className="relative z-10 flex w-full items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className={cn(
+                    "truncate text-sm font-semibold",
+                    option.user_voted ? "text-[#8decff]" : "text-white/90"
+                  )}>
+                    {option.text}
+                  </span>
+                  {option.user_voted && (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#8decff]" />
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  {option.users_voted && option.users_voted.length > 0 && (
+                    <div className="flex -space-x-1.5 mr-1">
+                      {option.users_voted.slice(0, 3).map((u, i) => (
+                        <div
+                          key={u.id}
+                          className="relative h-5 w-5 rounded-full border border-[rgba(255,255,255,0.1)] bg-[#2a2d3b] overflow-hidden group/avatar z-[1] hover:z-10"
+                          style={{ zIndex: 10 - i }}
+                          title={u.nickname}
+                        >
+                          {u.avatar_url ? (
+                            <img src={u.avatar_url} alt={u.nickname} className="h-full w-full object-cover" />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center text-[9px] font-bold text-white/70">
+                              {u.nickname.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                      {option.users_voted.length > 3 && (
+                        <div className="relative flex h-5 w-5 items-center justify-center rounded-full border border-[rgba(255,255,255,0.1)] bg-[#1a1c23] z-0 text-[9px] font-bold text-white/70">
+                          +{option.users_voted.length - 3}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <span className="text-xs font-medium text-white/50">{option.votes_count}</span>
+                  <span className={cn(
+                    "w-8 text-right text-xs font-bold",
+                    isWinner ? "text-white/90" : "text-white/50"
+                  )}>
+                    {percentage}%
+                  </span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-3 px-4 text-xs font-medium text-white/40">
+        Всего голосов: {poll.total_votes}
+      </div>
+    </div>
   );
 }

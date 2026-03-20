@@ -12,6 +12,8 @@ import {
   Loader2,
   Expand,
   Download,
+  Plus,
+  BarChart2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { messagesApi } from "@/api/messages";
@@ -21,6 +23,7 @@ import { formatFileSize } from "@/utils/format";
 import { applyMention, getActiveMention, type MentionCandidate } from "@/utils/mentions";
 import { GifPicker } from "./GifPicker";
 import { EmojiPicker } from "./EmojiPicker";
+import { CreatePollModal } from "./CreatePollModal";
 import type { Message } from "@/types/models";
 
 interface MessageInputProps {
@@ -37,6 +40,8 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+  const [showPollModal, setShowPollModal] = useState(false);
   const [showGif, setShowGif] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -52,6 +57,7 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTyping = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const attachButtonRef = useRef<HTMLButtonElement>(null);
   const gifButtonRef = useRef<HTMLButtonElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -259,6 +265,20 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
     }
   }, [roomId, addMessage]);
 
+  const handleSendPoll = useCallback(async (question: string, options: string[]) => {
+    setSending(true);
+    setShowPollModal(false);
+    try {
+      const msg = await messagesApi.sendMessage(roomId, "", undefined, { question, options });
+      addMessage(msg);
+    } catch {
+      toast.error("Не удалось создать опрос");
+    } finally {
+      setSending(false);
+      textareaRef.current?.focus();
+    }
+  }, [roomId, addMessage]);
+
   const canSend = (!!content.trim() || !!pendingFile) && !sending;
   const isImagePending = pendingFile?.type.startsWith("image/");
 
@@ -346,7 +366,7 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
                 </p>
                 {sending && (
                   <div className="mt-4">
-                    <div className="mb-2 flex items-center justify-between text-xs text-white/56">
+                     <div className="mb-2 flex items-center justify-between text-xs text-white/56">
                       <span>Загрузка файла</span>
                       <span>{uploadProgress}%</span>
                     </div>
@@ -361,7 +381,7 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+             <div className="flex items-center gap-3">
               <div className="flex h-14 w-14 items-center justify-center rounded-[18px] border border-white/10 bg-white/6 text-[#8decff]">
                 <FileText className="h-5 w-5" />
               </div>
@@ -414,10 +434,18 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
         className={replyTo || pendingFile ? "message-composer message-composer--attached" : "message-composer"}
         data-focused={focused ? "true" : "false"}
       >
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <IBtn onClick={() => fileInputRef.current?.click()} title="Прикрепить" disabled={sending}>
-            <Paperclip className="w-[17px] h-[17px]" />
+        <div className="flex items-center gap-1 flex-shrink-0 relative">
+          <IBtn buttonRef={attachButtonRef} onClick={() => { setShowAttachmentMenu((v) => !v); setShowGif(false); setShowEmoji(false); }} title="Действия" disabled={sending} active={showAttachmentMenu}>
+            <Plus className="w-[19px] h-[19px]" />
           </IBtn>
+          {showAttachmentMenu && (
+            <AttachmentMenu
+              anchorRef={attachButtonRef}
+              onClose={() => setShowAttachmentMenu(false)}
+              onSelectFile={() => { setShowAttachmentMenu(false); fileInputRef.current?.click(); }}
+              onSelectPoll={() => { setShowAttachmentMenu(false); setShowPollModal(true); }}
+            />
+          )}
         </div>
 
         <input
@@ -476,11 +504,11 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
         </div>
 
         <div className="flex items-center gap-1 flex-shrink-0 relative">
-          <IBtn buttonRef={gifButtonRef} onClick={() => { setShowGif((v) => !v); setShowEmoji(false); }} title="GIF" active={showGif}>
+          <IBtn buttonRef={gifButtonRef} onClick={() => { setShowGif((v) => !v); setShowEmoji(false); setShowAttachmentMenu(false); }} title="GIF" active={showGif}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.04em", lineHeight: 1 }}>GIF</span>
           </IBtn>
           {showGif && <GifPicker anchorRef={gifButtonRef} onSelect={handleSendGif} onClose={() => setShowGif(false)} />}
-          <IBtn buttonRef={emojiButtonRef} onClick={() => { setShowEmoji((v) => !v); setShowGif(false); }} title="Эмодзи" active={showEmoji}>
+          <IBtn buttonRef={emojiButtonRef} onClick={() => { setShowEmoji((v) => !v); setShowGif(false); setShowAttachmentMenu(false); }} title="Эмодзи" active={showEmoji}>
             <Smile className="w-[17px] h-[17px]" />
           </IBtn>
           {showEmoji && (
@@ -512,6 +540,14 @@ export function MessageInput({ roomId, roomName, mentionUsers = [], replyTo, onC
           src={pendingPreviewUrl}
           name={pendingFile.name}
           onClose={() => setShowPendingPreview(false)}
+        />
+      )}
+
+      {showPollModal && (
+        <CreatePollModal
+          isOpen={showPollModal}
+          onClose={() => setShowPollModal(false)}
+          onSubmit={handleSendPoll}
         />
       )}
     </div>
@@ -596,5 +632,59 @@ function PendingImageViewer({ src, name, onClose }: { src: string; name: string;
       </div>
     </div>,
     document.body,
+  );
+}
+
+function AttachmentMenu({ anchorRef, onClose, onSelectFile, onSelectPoll }: { anchorRef: React.RefObject<HTMLButtonElement>; onClose: () => void; onSelectFile: () => void; onSelectPoll: () => void; }) {
+  useEffect(() => {
+    const r = (e: MouseEvent) => {
+      if (anchorRef.current && anchorRef.current.contains(e.target as Node)) return;
+      const el = document.getElementById("attachment-menu");
+      if (el && !el.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("mousedown", r);
+    return () => document.removeEventListener("mousedown", r);
+  }, [anchorRef, onClose]);
+
+  if (!anchorRef.current) return null;
+  const rect = anchorRef.current.getBoundingClientRect();
+
+  return createPortal(
+    <div
+      id="attachment-menu"
+      className="fixed z-[100] animate-in fade-in zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:zoom-out-95"
+      style={{
+        bottom: window.innerHeight - rect.top + 8,
+        left: rect.left,
+        width: 220,
+        background: "linear-gradient(180deg, rgba(43,44,53,0.94), rgba(28,29,36,0.97))",
+        backdropFilter: "blur(34px) saturate(160%)",
+        WebkitBackdropFilter: "blur(34px) saturate(160%)",
+        border: "1px solid rgba(255,255,255,0.08)",
+        borderRadius: 16,
+        padding: 6,
+        boxShadow: "0 10px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05)",
+      }}
+    >
+      <button
+        onClick={onSelectFile}
+        className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white mb-1"
+      >
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(86,228,255,0.1)] text-[#8decff]">
+          <FileText className="h-4 w-4" />
+        </div>
+        Загрузить файл
+      </button>
+      <button
+        onClick={onSelectPoll}
+        className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[rgba(145,155,255,0.1)] text-[#919bff]">
+          <BarChart2 className="h-4 w-4" />
+        </div>
+        Создать опрос
+      </button>
+    </div>,
+    document.body
   );
 }

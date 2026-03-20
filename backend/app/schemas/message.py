@@ -28,6 +28,25 @@ class ReactionResponse(BaseModel):
     user_reacted: bool
 
 
+class PollOptionResponse(BaseModel):
+    id: uuid.UUID
+    text: str
+    votes_count: int
+    user_voted: bool
+    users_voted: list[AuthorNested] = []
+
+    model_config = {"from_attributes": True}
+
+
+class PollResponse(BaseModel):
+    id: uuid.UUID
+    question: str
+    options: list[PollOptionResponse]
+    total_votes: int
+
+    model_config = {"from_attributes": True}
+
+
 class MessageResponse(BaseModel):
     id: uuid.UUID
     room_id: uuid.UUID
@@ -41,13 +60,32 @@ class MessageResponse(BaseModel):
     edited_at: datetime | None
     attachments: list[AttachmentResponse] = []
     reactions: list[ReactionResponse] = []
+    poll: PollResponse | None = None
 
     model_config = {"from_attributes": True}
+
+
+class PollCreate(BaseModel):
+    question: str
+    options: list[str]
+
+    def validate_poll(self) -> None:
+        if not self.question.strip():
+            raise ValueError("Poll question cannot be empty")
+        if len(self.options) < 2:
+            raise ValueError("Poll must have at least 2 options")
+        if any(not opt.strip() for opt in self.options):
+            raise ValueError("Poll options cannot be empty")
+
+
+class PollVoteRequest(BaseModel):
+    option_id: uuid.UUID
 
 
 class MessageCreate(BaseModel):
     content: str | None = None
     reply_to_id: uuid.UUID | None = None
+    poll: PollCreate | None = None
 
     def validate_content(self) -> None:
         if not self.content or not self.content.strip():

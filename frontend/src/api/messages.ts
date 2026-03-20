@@ -9,10 +9,11 @@ export const messagesApi = {
     return res.data;
   },
 
-  sendMessage: async (roomId: string, content: string, replyToId?: string): Promise<Message> => {
+  sendMessage: async (roomId: string, content: string, replyToId?: string, poll?: { question: string, options: string[] }): Promise<Message> => {
     const res = await apiClient.post(`/rooms/${roomId}/messages`, {
-      content,
+      content: content || " ", // backend expects content or poll
       reply_to_id: replyToId ?? null,
+      poll: poll ?? null,
     });
     return res.data;
   },
@@ -54,6 +55,10 @@ export const messagesApi = {
 
   removeReaction: async (roomId: string, messageId: string, emoji: string): Promise<void> => {
     await apiClient.delete(`/rooms/${roomId}/messages/${messageId}/reactions/${emoji}`);
+  },
+
+  votePoll: async (roomId: string, pollId: string, optionId: string): Promise<void> => {
+    await apiClient.post(`/rooms/${roomId}/polls/${pollId}/vote`, { option_id: optionId });
   },
 
   markRead: async (roomId: string): Promise<void> => {
