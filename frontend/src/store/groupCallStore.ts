@@ -28,6 +28,7 @@ interface GroupCallState {
   localStream: MediaStream | null;
   isMuted: boolean;
   isRinging: boolean;
+  isScreenSharing: boolean;
   showIncomingBanner: boolean;
   backgroundState: string;
   incomingCall: GroupCallSnapshot | null;
@@ -41,6 +42,7 @@ interface GroupCallState {
   setActiveRoomLabel: (label: string) => void;
   setActiveChatGroupId: (groupId: string | null) => void;
   setShowIncomingBanner: (show: boolean) => void;
+  setScreenSharing: (sharing: boolean) => void;
   toggleMute: () => void;
   endCall: () => void;
   setIncomingCall: (call: GroupCallSnapshot | null) => void;
@@ -67,6 +69,7 @@ export const useGroupCallStore = create<GroupCallState>((set, get) => ({
   localStream: null,
   isMuted: false,
   isRinging: false,
+  isScreenSharing: false,
   showIncomingBanner: false,
   backgroundState: "",
   incomingCall: null,
@@ -182,6 +185,7 @@ export const useGroupCallStore = create<GroupCallState>((set, get) => ({
   setLocalStream: (stream) => set({ localStream: stream }),
   setActiveRoomLabel: (label) => set({ activeRoomLabel: label }),
   setActiveChatGroupId: (groupId) => set({ activeChatGroupId: groupId }),
+  setScreenSharing: (sharing) => set({ isScreenSharing: sharing }),
   setShowIncomingBanner: (showIncomingBanner) => set({ showIncomingBanner }),
 
   toggleMute: () => {
@@ -206,6 +210,7 @@ export const useGroupCallStore = create<GroupCallState>((set, get) => ({
       localStream: null,
       isMuted: false,
       isRinging: false,
+      isScreenSharing: false,
       showIncomingBanner: false,
       backgroundState: "",
     });

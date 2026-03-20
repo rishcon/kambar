@@ -43,13 +43,15 @@ export function ChatPage() {
     activeRoomLabel,
     participants: activeGroupParticipants,
     lastKnownParticipants,
+    localStream,
     incomingCall,
     ongoingCallsByGroup,
     isMuted: isGroupMuted,
+    isScreenSharing: isGroupScreenSharing,
     showIncomingBanner: showGroupIncomingBanner,
   } = useGroupCallStore();
   const { acceptIncoming, rejectCall, hangUp } = useCall();
-  const { joinGroupCall, leaveGroupCall, toggleMute } = useGroupCall();
+  const { joinGroupCall, leaveGroupCall, toggleMute, startScreenShare, stopScreenShare } = useGroupCall();
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [showMembers, setShowMembers] = useState(false);
   const [members, setMembers] = useState<GroupMember[]>([]);
@@ -215,7 +217,16 @@ export function ChatPage() {
                 }
                 isGroup
                 muted={incomingCall?.groupId === activeGroupId ? undefined : isGroupMuted}
+                screenSharing={incomingCall?.groupId === activeGroupId ? undefined : isGroupScreenSharing}
+                localStream={incomingCall?.groupId === activeGroupId ? undefined : localStream}
                 onToggleMute={incomingCall?.groupId === activeGroupId ? undefined : toggleMute}
+                onToggleScreenShare={
+                  incomingCall?.groupId === activeGroupId
+                    ? undefined
+                    : isGroupScreenSharing
+                      ? stopScreenShare
+                      : startScreenShare
+                }
                 onAccept={incomingCall?.groupId === activeGroupId ? (() => {
                   joinGroupCall(incomingCall.groupId, incomingCall.groupName);
                   useGroupCallStore.getState().dismissIncoming();

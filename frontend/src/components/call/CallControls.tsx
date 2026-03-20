@@ -1,4 +1,4 @@
-import { Mic, MicOff, Phone, PhoneOff } from "lucide-react";
+import { Mic, MicOff, Phone, PhoneOff, MonitorUp, MonitorOff } from "lucide-react";
 
 function CircleButton({
   title,
@@ -48,13 +48,17 @@ function CircleButton({
 
 export function CallControls({
   muted,
+  screenSharing,
   onToggleMute,
+  onToggleScreenShare,
   onAccept,
   onDecline,
   onJoin,
 }: {
   muted?: boolean;
+  screenSharing?: boolean;
   onToggleMute?: () => void;
+  onToggleScreenShare?: () => void;
   onAccept?: () => void;
   onDecline: () => void;
   onJoin?: () => void;
@@ -68,6 +72,16 @@ export function CallControls({
           variant={muted ? "danger" : "neutral"}
         >
           {muted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+        </CircleButton>
+      )}
+
+      {typeof screenSharing === "boolean" && onToggleScreenShare && (
+        <CircleButton
+          title={screenSharing ? "Остановить демонстрацию" : "Демонстрация экрана"}
+          onClick={onToggleScreenShare}
+          variant={screenSharing ? "danger" : "neutral"}
+        >
+          {screenSharing ? <MonitorOff className="h-5 w-5" /> : <MonitorUp className="h-5 w-5" />}
         </CircleButton>
       )}
 

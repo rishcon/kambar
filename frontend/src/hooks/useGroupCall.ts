@@ -252,7 +252,12 @@ async function handleGcallEvent(event: WSEvent, send: (data: object) => void) {
       const { pc, pendingCandidates } = peerState;
 
       if (groupLocalStream) {
-        groupLocalStream.getTracks().forEach((track) => pc.addTrack(track, groupLocalStream!));
+        groupLocalStream.getTracks().forEach((track) => {
+          const senders = pc.getSenders();
+          if (!senders.some((s) => s.track === track)) {
+            pc.addTrack(track, groupLocalStream!);
+          }
+        });
       }
 
       await pc.setRemoteDescription(new RTCSessionDescription(sdp));
@@ -442,5 +447,79 @@ export function useGroupCall() {
     requestGroupState(groupId);
   }, [requestGroupState, send]);
 
-  return { joinGroupCall, leaveGroupCall, toggleMute: store.toggleMute, requestGroupState };
+  const startScreenShare = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { width: { ideal: 1920, max: 3840 }, height: { ideal: 1080, max: 2160 }, frameRate: { ideal: 15, max: 30 } },
+        audio: false,
+      });
+
+      const screenTrack = stream.getVideoTracks()[0];
+      
+      const onEndedHandler = () => {
+        stopScreenShare();
+      };
+      screenTrack.addEventListener("ended", onEndedHandler);
+
+      if (!groupLocalStream) {
+         groupLocalStream = new MediaStream();
+         useGroupCallStore.getState().setLocalStream(groupLocalStream);
+      }
+      groupLocalStream.addTrack(screenTrack);
+      useGroupCallStore.getState().setScreenSharing(true);
+
+      for (const [peerId, peerState] of Array.from(peers.entries())) {
+        try {
+          const senders = peerState.pc.getSenders();
+          if (!senders.find((s) => s.track === screenTrack)) {
+            peerState.pc.addTrack(screenTrack, groupLocalStream);
+          }
+          const offer = await peerState.pc.createOffer();
+          await peerState.pc.setLocalDescription(offer);
+          send({
+            type: "gcall.offer",
+            payload: { _type: "gcall.offer", target_user_id: peerId, sdp: offer },
+          });
+        } catch (e) {
+          console.error("Screen share renegotiation failed for peer", peerId, e);
+        }
+      }
+    } catch (err) {
+      if ((err as Error).name !== "NotAllowedError") {
+        toast.error("Не удалось запустить демонстрацию экрана");
+      }
+    }
+  }, [send]);
+
+  const stopScreenShare = useCallback(async () => {
+    if (!groupLocalStream) return;
+    
+    const screenTracks = groupLocalStream.getVideoTracks();
+    screenTracks.forEach((track) => {
+      track.stop();
+      groupLocalStream!.removeTrack(track);
+    });
+
+    useGroupCallStore.getState().setScreenSharing(false);
+
+    for (const [peerId, peerState] of Array.from(peers.entries())) {
+      try {
+        const senders = peerState.pc.getSenders();
+        const videoSender = senders.find((s) => s.track?.kind === "video");
+        if (videoSender) {
+          peerState.pc.removeTrack(videoSender);
+          const offer = await peerState.pc.createOffer();
+          await peerState.pc.setLocalDescription(offer);
+          send({
+            type: "gcall.offer",
+            payload: { _type: "gcall.offer", target_user_id: peerId, sdp: offer },
+          });
+        }
+      } catch (e) {
+        console.error("Stop screen share renegotiation failed for peer", peerId, e);
+      }
+    }
+  }, [send]);
+
+  return { joinGroupCall, leaveGroupCall, toggleMute: store.toggleMute, requestGroupState, startScreenShare, stopScreenShare };
 }
