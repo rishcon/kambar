@@ -22,7 +22,15 @@ import { UserProfilePanel } from "@/components/user/UserProfilePanel";
 
 function ProtectedLayout() {
   const { setUser } = useAuthStore();
-  const { setGroups, setUnreadCounts, mobileSidebarOpen, setMobileSidebarOpen, activeRoomId } = useChatStore();
+  const {
+    setGroups,
+    setUnreadCounts,
+    mobileSidebarOpen,
+    setMobileSidebarOpen,
+    activeRoomId,
+    desktopPanelOpen,
+    setDesktopPanelOpen,
+  } = useChatStore();
 
   useWebSocket();
   useCallEvents();
@@ -45,38 +53,44 @@ function ProtectedLayout() {
       <UserProfilePanel />
 
       <div className="app-shell app-shell--steppe">
-        <div className="app-shell__ambient" aria-hidden="true">
-          {/* Stars */}
-          <span className="app-shell__starfield app-shell__starfield--sm" />
-          <span className="app-shell__starfield app-shell__starfield--md" />
-          <span className="app-shell__starfield app-shell__starfield--lg" />
-          {/* Moon */}
-          <span className="app-shell__moon" />
-          {/* Milky Way band */}
-          <span className="app-shell__milkyway" />
-          {/* Aurora */}
-          <span className="app-shell__aurora" />
-          {/* Meteors */}
-          <span className="app-shell__meteor app-shell__meteor--1" />
-          <span className="app-shell__meteor app-shell__meteor--2" />
-          <span className="app-shell__meteor app-shell__meteor--3" />
-          {/* Existing ambient */}
-          <span className="app-shell__skyglow" />
-          <span className="app-shell__horizon" />
-          <span className="app-shell__ornament app-shell__ornament--left" />
-          <span className="app-shell__ornament app-shell__ornament--right" />
-          <span className="app-shell__texture" />
-        </div>
-        <div className="app-shell__overlay" aria-hidden="true" />
-        <div className="app-shell__vignette" aria-hidden="true" />
         <div className="app-frame app-frame--steppe">
+          <div className="app-shell__ambient" aria-hidden="true">
+            {/* Stars */}
+            <span className="app-shell__starfield app-shell__starfield--sm" />
+            <span className="app-shell__starfield app-shell__starfield--md" />
+            <span className="app-shell__starfield app-shell__starfield--lg" />
+            {/* Moon */}
+            <span className="app-shell__moon" />
+            {/* Milky Way band */}
+            <span className="app-shell__milkyway" />
+            {/* Aurora */}
+            <span className="app-shell__aurora" />
+            {/* Meteors */}
+            <span className="app-shell__meteor app-shell__meteor--1" />
+            <span className="app-shell__meteor app-shell__meteor--2" />
+            <span className="app-shell__meteor app-shell__meteor--3" />
+            {/* Existing ambient */}
+            <span className="app-shell__skyglow" />
+            <span className="app-shell__horizon" />
+            <span className="app-shell__ornament app-shell__ornament--left" />
+            <span className="app-shell__ornament app-shell__ornament--right" />
+            <span className="app-shell__texture" />
+          </div>
+          <div className="app-shell__overlay" aria-hidden="true" />
+          <div className="app-shell__vignette" aria-hidden="true" />
+          
           <div className="hidden md:flex flex-shrink-0">
             <GroupBar />
           </div>
 
-          <div className="hidden md:flex flex-shrink-0">
-            <ChannelPanel />
-          </div>
+          {desktopPanelOpen && (
+            <>
+              <div className="ref-desktop-panel-backdrop hidden md:block" onClick={() => setDesktopPanelOpen(false)} />
+              <div className="ref-desktop-panel hidden md:flex">
+                <ChannelPanel />
+              </div>
+            </>
+          )}
 
           {mobileSidebarOpen && (
             <div className="fixed inset-0 z-40 flex md:hidden">

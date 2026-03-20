@@ -1,11 +1,12 @@
-import { useState, useEffect, type CSSProperties } from "react";
-import { Hash, Loader2, Crown, ShieldCheck, User } from "lucide-react";
+import { useState, useEffect, useMemo, type CSSProperties } from "react";
+import { Hash, Loader2, Crown, ShieldCheck, User, MoreHorizontal, Plus, FileText, X } from "lucide-react";
+import { SharedMediaModal } from "@/components/chat/SharedMediaModal";
+import { ChatInfoModal } from "@/components/chat/ChatInfoModal";
 import { useChatStore } from "@/store/chatStore";
 import { useAuthStore } from "@/store/authStore";
 import { groupsApi } from "@/api/groups";
 import { MessageList } from "@/components/chat/MessageList";
 import { MessageInput } from "@/components/chat/MessageInput";
-import { ChatHeader } from "@/components/chat/ChatHeader";
 import { Avatar } from "@/components/user/Avatar";
 import type { Message, GroupMember } from "@/types/models";
 import { useCallStore } from "@/store/callStore";
@@ -32,8 +33,27 @@ const STATUS_BG: Record<string, string> = {
   offline: "#495070",
 };
 
+const STATUS_LABEL_RU: Record<string, string> = {
+  online: "В сети",
+  busy: "Не беспокоить",
+  idle: "Нет на месте",
+  invisible: "Невидимый",
+  offline: "Не в сети",
+};
+
+const GROUP_GRADIENTS = [
+  "linear-gradient(135deg,#818CF8,#38BDF8)",
+  "linear-gradient(135deg,#F472B6,#818CF8)",
+  "linear-gradient(135deg,#34D399,#38BDF8)",
+  "linear-gradient(135deg,#FCD34D,#F97316)",
+  "linear-gradient(135deg,#10B981,#06B6D4)",
+  "linear-gradient(135deg,#A78BFA,#EC4899)",
+  "linear-gradient(135deg,#F97316,#EAB308)",
+  "linear-gradient(135deg,#67E8F9,#818CF8)",
+];
+
 export function ChatPage() {
-  const { activeRoomId, activeGroupId, groups, rooms, setActiveGroup, setActiveRoom } = useChatStore();
+  const { activeRoomId, activeGroupId, groups, rooms, messages: allMessages, userStatuses, setActiveGroup, setActiveRoom } = useChatStore();
   const { user } = useAuthStore();
   const { openPanel } = useProfileStore();
   const { mode, peer, participants: dmParticipants, targetGroupId, callStartedAt, isMuted } = useCallStore();
@@ -53,8 +73,10 @@ export function ChatPage() {
   const { acceptIncoming, rejectCall, hangUp } = useCall();
   const { joinGroupCall, leaveGroupCall, toggleMute, startScreenShare, stopScreenShare } = useGroupCall();
   const [replyTo, setReplyTo] = useState<Message | null>(null);
-  const [showMembers, setShowMembers] = useState(false);
+  const [showMembers, setShowMembers] = useState(true);
   const [members, setMembers] = useState<GroupMember[]>([]);
+  const [showGroupInfoModal, setShowGroupInfoModal] = useState(false);
+  const [showSharedMediaModal, setShowSharedMediaModal] = useState(false);
   const [loadingMembers, setLoadingMembers] = useState(false);
 
   const activeGroup = groups.find((group) => group.id === activeGroupId);
@@ -82,6 +104,13 @@ export function ChatPage() {
     if (firstTextRoom) {
       setActiveRoom(firstTextRoom.id);
     }
+  };
+
+  const closeCurrentChat = () => {
+    setActiveRoom(null);
+    setActiveGroup(null);
+    setReplyTo(null);
+    setShowMembers(false);
   };
 
   const formatDuration = (startedAt: number | null) => {
@@ -112,8 +141,35 @@ export function ChatPage() {
     );
   }, [activeGroupId, incomingCall, targetGroupId]);
 
+  const roomMessages = activeRoomId ? (allMessages[activeRoomId] ?? []) : [];
+  const recentMedia = useMemo(() => {
+    const photos: Array<{ id: string; url: string; filename: string }> = [];
+    for (let i = roomMessages.length - 1; i >= 0 && photos.length < 4; i--) {
+      const msg = roomMessages[i];
+      for (const att of msg.attachments ?? []) {
+        if (att.content_type?.startsWith("image/") && photos.length < 4) {
+          photos.push({ id: att.id, url: att.url, filename: att.filename });
+        }
+      }
+    }
+    return photos;
+  }, [roomMessages]);
+
+  const mediaRoomTargets = useMemo(
+    () => groupRooms.filter((r) => r.type !== "voice").map((r) => ({ id: r.id, name: r.name })),
+    [groupRooms],
+  );
+
+  const groupGradient = useMemo(() => {
+    if (!activeGroup) return GROUP_GRADIENTS[0];
+    const id = activeGroup.id;
+    const n = id.charCodeAt(0) + id.charCodeAt(id.length - 1);
+    return GROUP_GRADIENTS[n % GROUP_GRADIENTS.length];
+  }, [activeGroup]);
+
   if (!activeGroupId) return <EmptyState type="group" />;
   if (!activeRoomId || !activeRoom) return <EmptyState type="room" />;
+  const currentGroup = activeGroup!;
 
   const mentionUsers: MentionCandidate[] = (() => {
     const mappedMembers = members.map((member) => ({
@@ -145,12 +201,47 @@ export function ChatPage() {
     return fallbacks.filter((candidate, index, list) => list.findIndex((item) => item.id === candidate.id) === index);
   })();
 
-  const onlineMembers = members.filter((m) => m.user.status === "online");
-  const offlineMembers = members.filter((m) => m.user.status !== "online");
+  const participantCount = activeGroup?.member_count ?? members.length;
+  const spectatorCount = Math.max(0, activeGroup?.member_count ? Math.floor(activeGroup.member_count * 0.02) : 0);
+  const messageCountLabel = `${roomMessages.length} ${pluralize(roomMessages.length, ["сообщение", "сообщения", "сообщений"])}`;
 
   return (
     <div className="chat-area chat-area--steppe" style={{ background: "transparent" }}>
-      <ChatHeader showMembers={showMembers} onToggleMembers={() => setShowMembers((v) => !v)} />
+      <div className="chat-reference-header">
+        <div className="min-w-0">
+          <p className="chat-reference-header__title">Чат</p>
+          <p className="chat-reference-header__meta">
+            {currentGroup.name}
+            {activeRoom ? ` · #${activeRoom.name}` : ""}
+          </p>
+        </div>
+        <div className="chat-reference-header__actions">
+          <button
+            type="button"
+            className="chat-reference-header__button"
+            onClick={() => (currentGroup.is_dm ? setShowSharedMediaModal(true) : setShowGroupInfoModal(true))}
+          >
+            <Plus className="h-4 w-4" />
+            <span>Сообщение</span>
+          </button>
+          <button
+            type="button"
+            className="chat-reference-header__icon"
+            onClick={() => setShowMembers((value) => !value)}
+            title={showMembers ? "Скрыть детали" : "Показать детали"}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            className="chat-reference-header__icon chat-reference-header__icon--danger"
+            onClick={closeCurrentChat}
+            title="Закрыть чат"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
 
       <div className="px-4 pt-3 motion-rise" style={{ "--motion-index": 0 } as CSSProperties}>
         {!isGroupSceneVisible && showGroupIncomingBanner && incomingCall && incomingCall.groupId !== activeGroupId && (
@@ -252,37 +343,144 @@ export function ChatPage() {
         </div>
 
         {showMembers && (
-          <div className="member-panel animate-slide-up motion-panel-enter motion-panel-enter--right">
-            {loadingMembers ? (
-              <div className="flex justify-center py-10">
-                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--primary-light)", opacity: 0.7 }} />
+          <div className="member-panel chat-reference-sidebar animate-slide-up motion-panel-enter motion-panel-enter--right flex-shrink-0 flex flex-col overflow-y-auto">
+            <div className="chat-reference-card chat-reference-card--compact">
+              <div className="flex items-center justify-between gap-3">
+                <span className="chat-reference-card__title">Детали группы</span>
+                <button type="button" className="chat-reference-card__icon-btn" title="Дополнительно">
+                  <MoreHorizontal className="w-4 h-4" style={{ color: "var(--t3)" }} />
+                </button>
               </div>
-            ) : (
-              <>
-                {onlineMembers.length > 0 && (
-                  <div>
-                    <div className="member-section-label">В сети · {onlineMembers.length}</div>
-                    {onlineMembers.map((m) => (
-                      <MemberRow key={m.id} member={m} currentUserId={user?.id} onOpenProfile={openPanel} />
-                    ))}
-                  </div>
-                )}
-                {offlineMembers.length > 0 && (
-                  <div style={{ marginTop: 10 }}>
-                    <div className="member-section-label">Не в сети · {offlineMembers.length}</div>
-                    {offlineMembers.map((m) => (
-                      <MemberRow key={m.id} member={m} currentUserId={user?.id} offline onOpenProfile={openPanel} />
-                    ))}
-                  </div>
-                )}
-                {members.length === 0 && (
-                  <p className="text-xs text-center py-8" style={{ color: "var(--t3)" }}>
-                    Нет участников
-                  </p>
-                )}
-              </>
-            )}
+
+              <div className="mt-4 flex items-center gap-3">
+                <div
+                  className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl font-bold text-white"
+                  style={{ background: currentGroup.icon_url ? undefined : groupGradient }}
+                >
+                  {currentGroup.icon_url
+                    ? <img src={currentGroup.icon_url} alt={currentGroup.name} className="h-full w-full object-cover" />
+                    : currentGroup.name.slice(0, 2).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <p className="chat-reference-card__headline">{currentGroup.name}</p>
+                  <p className="chat-reference-card__subtle">{messageCountLabel}</p>
+                </div>
+              </div>
+
+              <div className="chat-reference-stats">
+                <div>
+                  <p className="chat-reference-card__label">Участники</p>
+                  <p className="chat-reference-card__value">{participantCount}</p>
+                </div>
+                <div>
+                  <p className="chat-reference-card__label">Наблюдатели</p>
+                  <p className="chat-reference-card__value chat-reference-card__value--muted">{spectatorCount}</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowGroupInfoModal(true)}
+                className="chat-reference-card__primary"
+              >
+                Подробнее о группе
+              </button>
+            </div>
+
+            <div className="chat-reference-card">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="chat-reference-card__title">Общие медиа</span>
+                <button
+                  type="button"
+                  onClick={() => setShowSharedMediaModal(true)}
+                  className="chat-reference-card__link"
+                >
+                  Недавнее
+                </button>
+              </div>
+
+              <div className="chat-reference-media-grid">
+                {recentMedia.map((photo) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    className="chat-reference-media-grid__item"
+                    onClick={() => setShowSharedMediaModal(true)}
+                    title={photo.filename}
+                  >
+                    <img src={photo.url} alt={photo.filename} className="h-full w-full object-cover" />
+                  </button>
+                ))}
+                {Array.from({ length: Math.max(0, 4 - recentMedia.length) }).map((_, index) => (
+                  <div
+                    key={`empty-media-${index}`}
+                    className="chat-reference-media-grid__item chat-reference-media-grid__item--empty"
+                  />
+                ))}
+                <div className="chat-reference-media-grid__item chat-reference-media-grid__item--file">
+                  <FileText className="h-6 w-6" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSharedMediaModal(true)}
+                  className="chat-reference-media-grid__item chat-reference-media-grid__item--add"
+                  title="Открыть всю медиатеку"
+                >
+                  <Plus className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="chat-reference-dots">
+                <span className="chat-reference-dots__active" />
+                <span />
+              </div>
+            </div>
+
+            <div className="chat-reference-card chat-reference-card--participants">
+              <h3 className="mb-3 chat-reference-card__title">Участники</h3>
+              {loadingMembers ? (
+                <div className="flex justify-center py-6">
+                  <Loader2 className="h-5 w-5 animate-spin" style={{ color: "var(--t3)" }} />
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  {members.map((m) => (
+                    <MemberRow
+                      key={m.id}
+                      member={m}
+                      currentUserId={user?.id}
+                      onOpenProfile={openPanel}
+                      liveStatus={userStatuses[m.user_id]}
+                    />
+                  ))}
+                  {members.length === 0 && (
+                    <p className="py-6 text-center text-xs" style={{ color: "var(--t3)" }}>Участников пока нет</p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
+        )}
+
+        {activeGroup && (
+          <>
+            <ChatInfoModal
+              open={showGroupInfoModal}
+              onClose={() => setShowGroupInfoModal(false)}
+              group={activeGroup}
+              roomTargets={mediaRoomTargets}
+              onOpenMedia={() => { setShowGroupInfoModal(false); setShowSharedMediaModal(true); }}
+              onOpenSettings={() => setShowGroupInfoModal(false)}
+              leaveLabel="Покинуть"
+            />
+            <SharedMediaModal
+              open={showSharedMediaModal}
+              onClose={() => setShowSharedMediaModal(false)}
+              title={`Медиа · ${activeGroup.name}`}
+              roomTargets={mediaRoomTargets}
+              onBack={() => { setShowSharedMediaModal(false); setShowGroupInfoModal(true); }}
+            />
+          </>
         )}
       </div>
     </div>
@@ -292,41 +490,46 @@ export function ChatPage() {
 function MemberRow({
   member,
   currentUserId,
-  offline,
   onOpenProfile,
+  liveStatus,
 }: {
   member: GroupMember;
   currentUserId?: string;
-  offline?: boolean;
   onOpenProfile?: (userId: string) => void;
+  liveStatus?: string;
 }) {
   const isSelf = member.user_id === currentUserId;
+  const status = (liveStatus || member.user.status) as string;
+  const isOffline = status === "offline" || status === "invisible";
   return (
     <div
-      className="member-item"
-      style={{ opacity: offline ? 0.45 : 1, cursor: isSelf ? "default" : "pointer" }}
+      className="chat-reference-member-row"
+      style={{ opacity: isOffline ? 0.7 : 1, cursor: isSelf ? "default" : "pointer" }}
       onClick={() => !isSelf && onOpenProfile?.(member.user_id)}
     >
       <div className="relative flex-shrink-0">
         <Avatar src={member.user.avatar_url} name={member.user.nickname} size="sm" />
         <div
-          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2"
+          className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-[2px]"
           style={{
-            background: STATUS_BG[member.user.status] ?? "var(--t3)",
-            borderColor: "var(--sidebar)",
+            background: STATUS_BG[status] ?? STATUS_BG.offline,
+            borderColor: "rgba(15,17,26,0.9)",
           }}
         />
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1">
-          <span className="font-medium truncate" style={{ fontSize: 13, color: "var(--t1)" }}>
-            {member.user.nickname}
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="truncate font-semibold" style={{ fontSize: 13, color: "var(--t1)" }}>
+            {member.nickname || member.user.nickname}
           </span>
-          {member.user_id === currentUserId && (
-            <span className="text-[9px]" style={{ color: "var(--t3)" }}>(вы)</span>
+          {isSelf && (
+            <span style={{ fontSize: 10, color: "var(--t3)", flexShrink: 0 }}>(Вы)</span>
           )}
           {ROLE_ICON[member.role]}
         </div>
+        <p className="truncate" style={{ fontSize: 11, color: STATUS_BG[status] ?? "var(--t3)", marginTop: 1 }}>
+          ({STATUS_LABEL_RU[status] ?? status ?? "Не в сети"})
+        </p>
       </div>
     </div>
   );
@@ -336,8 +539,8 @@ function EmptyState({ type }: { type: "group" | "room" }) {
   if (type === "room") {
     return (
       <div className="chat-area chat-area--steppe flex items-center justify-center" style={{ background: "transparent" }}>
-        <div className="chat-empty-card chat-empty-card--room flex max-w-[420px] flex-col items-center gap-4 text-center px-6">
-          <div className="chat-empty-card__icon w-16 h-16 rounded-[22px] flex items-center justify-center">
+        <div className="chat-empty-card chat-empty-card--room flex max-w-[420px] flex-col items-center gap-4 px-6 text-center">
+          <div className="chat-empty-card__icon flex h-16 w-16 items-center justify-center rounded-[22px]">
             <Hash className="w-7 h-7" strokeWidth={1.5} />
           </div>
           <div>
@@ -373,4 +576,12 @@ function EmptyState({ type }: { type: "group" | "room" }) {
       </div>
     </div>
   );
+}
+
+function pluralize(value: number, forms: [string, string, string]) {
+  const mod10 = value % 10;
+  const mod100 = value % 100;
+  if (mod10 === 1 && mod100 !== 11) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
+  return forms[2];
 }

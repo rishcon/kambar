@@ -278,8 +278,6 @@ async function loadStats(roomTargets: RoomTarget[]) {
 
 function statusLabel(status: UserStatus) {
   if (status === "online") return "в сети";
-  if (status === "busy") return "занят";
-  if (status === "idle") return "отошёл";
   if (status === "invisible") return "невидимка";
   return "был(а) недавно";
 }

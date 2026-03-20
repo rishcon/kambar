@@ -1,6 +1,5 @@
 import { useEffect, useRef, useCallback, useState, type CSSProperties } from "react";
-import { Loader2, ArrowDown, MessageSquare, Plus } from "lucide-react";
-import { cn } from "@/utils/cn";
+import { Loader2, ArrowDown, MessageSquare } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { messagesApi } from "@/api/messages";
 import { useWebSocket } from "@/hooks/useWebSocket";
@@ -18,18 +17,13 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
   const { subscribe, unsubscribe } = useWebSocket();
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-
-  // Scroll-to-bottom button state
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  // Track whether user is near the bottom
   const isNearBottomRef = useRef(true);
-  // Previous message count to detect new arrivals
   const prevMsgCountRef = useRef(0);
-  // Debounce markRead timer
   const markReadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const roomMessages = messages[roomId] || [];
@@ -41,32 +35,23 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
     }, 600);
   }, [roomId]);
 
-  const isNearBottom = useCallback(() => {
-    const el = containerRef.current;
-    if (!el) return true;
-    return el.scrollHeight - el.scrollTop - el.clientHeight < 120;
-  }, []);
-
   const scrollToBottom = useCallback((smooth = false) => {
     bottomRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
     setShowScrollBtn(false);
     setUnreadCount(0);
   }, []);
 
-  // Subscribe to WebSocket room events
   useEffect(() => {
     subscribe(roomId);
     return () => { unsubscribe(roomId); };
-  }, [roomId]);
+  }, [roomId, subscribe, unsubscribe]);
 
-  // Load messages when room changes + mark room as read
   useEffect(() => {
     setLoading(true);
     setUnreadCount(0);
     setShowScrollBtn(false);
     isNearBottomRef.current = true;
     prevMsgCountRef.current = 0;
-    // Mark room read immediately on open
     messagesApi.markRead(roomId).catch(() => {});
     messagesApi.getMessages(roomId, 50)
       .then((data) => {
@@ -80,13 +65,11 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
       .finally(() => setLoading(false));
 
     return () => {
-      // Mark read on unmount so last_read_at covers all viewed messages
       if (markReadTimerRef.current) clearTimeout(markReadTimerRef.current);
       messagesApi.markRead(roomId).catch(() => {});
     };
-  }, [roomId]);
+  }, [roomId, scrollToBottom, setMessages]);
 
-  // When new messages arrive
   useEffect(() => {
     const currentCount = roomMessages.length;
     const prevCount = prevMsgCountRef.current;
@@ -94,17 +77,15 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
     if (currentCount > prevCount) {
       const newMsgs = currentCount - prevCount;
       if (isNearBottomRef.current) {
-        // User is near bottom — auto-scroll and mark as read
         scrollToBottom(true);
         scheduleMarkRead();
       } else {
-        // User scrolled up — show badge
         setUnreadCount((c) => c + newMsgs);
         setShowScrollBtn(true);
       }
     }
     prevMsgCountRef.current = currentCount;
-  }, [roomMessages.length]);
+  }, [roomMessages.length, scheduleMarkRead, scrollToBottom]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loading || roomMessages.length === 0) return;
@@ -115,16 +96,16 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
       const msgs = Array.isArray(data) ? data : data.messages ?? [];
       if (msgs.length > 0) prependMessages(roomId, msgs, msgs.length >= 50, null);
       if (msgs.length < 50) setHasMore(false);
-    } catch {}
-    finally { setLoading(false); }
-  }, [hasMore, loading, roomMessages, roomId, prependMessages]);
+    } catch {
+    } finally {
+      setLoading(false);
+    }
+  }, [hasMore, loading, prependMessages, roomId, roomMessages]);
 
   const handleScroll = () => {
     const el = containerRef.current;
     if (!el) return;
-    // Load more when near top
     if (el.scrollTop < 120) loadMore();
-    // Track near-bottom state
     const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
     isNearBottomRef.current = nearBottom;
     if (nearBottom) {
@@ -163,13 +144,12 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
 
   return (
     <div className="message-list-shell flex-1 relative min-h-0">
-      {/* Scrollable messages */}
       <div
         ref={containerRef}
         onScroll={handleScroll}
         className="h-full overflow-y-auto py-4 scrollbar-hide"
-        style={{ background: "transparent" }}>
-
+        style={{ background: "transparent" }}
+      >
         {hasMore && (
           <div className="flex justify-center py-3">
             <button onClick={loadMore} className="btn btn-ghost btn-sm gap-1.5">
@@ -179,18 +159,15 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
         )}
 
         {roomMessages.length === 0 && !loading && (
-          <div className="flex flex-col items-center justify-center h-full py-16 animate-fade-in">
-              <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
-              style={{ background: "rgba(129,140,248,0.08)", border: "1px solid rgba(129,140,248,0.12)" }}>
+          <div className="flex h-full flex-col items-center justify-center py-16 animate-fade-in">
+            <div
+              className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl"
+              style={{ background: "rgba(129,140,248,0.08)", border: "1px solid rgba(129,140,248,0.12)" }}
+            >
               <MessageSquare className="w-7 h-7" strokeWidth={1} style={{ color: "rgba(129,140,248,0.6)" }} />
             </div>
-            <p className="font-semibold mb-1.5" style={{ fontSize: 14, color: "var(--t2)" }}>
-              Начните общение!
-            </p>
-            <p style={{ fontSize: 13, color: "var(--t3)" }}>
-              Напишите первое сообщение в чате
-            </p>
+            <p className="mb-1.5 font-semibold" style={{ fontSize: 14, color: "var(--t2)" }}>Начните общение</p>
+            <p style={{ fontSize: 13, color: "var(--t3)" }}>Напишите первое сообщение в чате</p>
           </div>
         )}
 
@@ -200,20 +177,8 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
           if (msgDate !== lastDate) {
             lastDate = msgDate;
             dateSep = (
-              <div key={`sep-${msgDate}`} className="motion-date-separator flex items-center gap-4 mx-6 my-6">
-                <div className="flex-1 h-px" style={{ background: "var(--divider)" }} />
-                <span
-                  className="font-medium px-3 py-1 rounded-full select-none"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--t3)",
-                    background: "rgba(129,140,248,0.06)",
-                    border: "1px solid rgba(129,140,248,0.1)",
-                    letterSpacing: "0.3px",
-                  }}>
-                  {formatDateLabel(msg.created_at)}
-                </span>
-                <div className="flex-1 h-px" style={{ background: "var(--divider)" }} />
+              <div key={`sep-${msgDate}`} className="message-date-separator motion-date-separator">
+                <span className="message-date-separator__label">{formatDateLabel(msg.created_at)}</span>
               </div>
             );
           }
@@ -229,7 +194,6 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
         <div ref={bottomRef} className="h-4" />
       </div>
 
-      {/* Scroll-to-bottom button */}
       {showScrollBtn && (
         <button
           onClick={() => scrollToBottom(true)}
@@ -253,7 +217,8 @@ export function MessageList({ roomId, onReply }: MessageListProps) {
             e.currentTarget.style.background = "linear-gradient(135deg, var(--purple), #6366F1)";
             e.currentTarget.style.transform = "translateY(0)";
             e.currentTarget.style.boxShadow = "0 4px 24px rgba(129,140,248,0.55)";
-          }}>
+          }}
+        >
           <ArrowDown className="w-4 h-4 flex-shrink-0" />
           {unreadCount > 0 && (
             <span className="font-bold" style={{ fontSize: 13 }}>

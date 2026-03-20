@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { format } from "date-fns";
-import { Edit2, Trash2, Reply, Smile, Download, X, Expand, FileText, BarChart2, CheckCircle2 } from "lucide-react";
+import { Edit2, Trash2, Reply, Smile, Download, X, Expand, FileText, BarChart2, CheckCircle2, Circle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/utils/cn";
 import { formatFileSize } from "@/utils/format";
@@ -88,7 +88,8 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
     e.stopPropagation();
     openPopover(message.author.id, { x: e.clientX, y: e.clientY });
   };
-  const timeStr = format(new Date(message.created_at), "HH:mm");
+  // Mockup shows "Today, 10:45 AM"
+  const timeStr = `Сегодня, ${format(new Date(message.created_at), "HH:mm")}`;
   const repliedMessage = useMemo(
     () => (message.reply_to_id ? (messages[message.room_id] || []).find((item) => item.id === message.reply_to_id) ?? null : null),
     [message.reply_to_id, message.room_id, messages],
@@ -162,7 +163,7 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
         onMouseLeave={() => setHover(false)}
       >
         {!isOwn && (
-          <div className="w-10 flex-shrink-0 self-end">
+          <div className="w-10 flex-shrink-0 self-start mt-1">
             {showHeader ? (
               <button
                 className="message-avatar-shell cursor-pointer hover:opacity-80 transition-opacity"
@@ -184,16 +185,18 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
         )}
 
         <div className={cn("flex flex-col min-w-0", isOwn ? "items-end" : "items-start")} style={{ maxWidth: "min(72%, 560px)" }}>
-          {!isOwn && showHeader && (
-            <div className="mb-1.5 flex items-center gap-2 px-1">
-              <button
-                type="button"
-                className="text-[15px] font-bold text-white/95 hover:underline cursor-pointer bg-transparent border-none p-0"
-                onClick={handleAvatarClick}
-              >
-                {message.author.nickname}
-              </button>
-              <span className="text-[11px] text-white/30">{timeStr}</span>
+          {showHeader && (
+            <div className={cn("mb-1.5 flex items-center gap-2 px-1", isOwn && "flex-row-reverse")}>
+              {!isOwn && (
+                <button
+                  type="button"
+                  className="text-[14px] font-bold text-white/95 hover:underline cursor-pointer bg-transparent border-none p-0"
+                  onClick={handleAvatarClick}
+                >
+                  {message.author.nickname}
+                </button>
+              )}
+              <span className="text-[11px] text-white/40 font-medium">{timeStr}</span>
             </div>
           )}
 
@@ -252,7 +255,7 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
 
             <div className="message-bubble__meta">
               {message.is_edited && <span>изм.</span>}
-              <span>{timeStr}</span>
+              <span style={{ display: showHeader ? "none" : "inline-block" }}>{format(new Date(message.created_at), "HH:mm")}</span>
             </div>
           </div>
 
@@ -545,7 +548,7 @@ function PollViewer({ poll, onVote }: { poll: Poll; onVote: (optionId: string) =
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#69ddff,#8b7bff)] shadow-[0_4px_12px_rgba(105,221,255,0.3)]">
           <BarChart2 className="h-4 w-4 text-[#1a1c23]" />
         </div>
-        <p className="mt-1 text-[15px] font-bold leading-tight text-white/95">{poll.question}</p>
+        <p className="mt-1 text-[14px] font-medium leading-tight text-white/90">{poll.question}</p>
       </div>
 
       <div className="flex flex-col gap-2 px-3">
@@ -572,16 +575,18 @@ function PollViewer({ poll, onVote }: { poll: Poll; onVote: (optionId: string) =
                 style={{ width: `${percentage}%` }}
               />
               <div className="relative z-10 flex w-full items-center justify-between gap-3">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  {option.user_voted ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#56e4ff]" />
+                  ) : (
+                    <Circle className="h-4 w-4 shrink-0 text-white/30 stroke-[1.5]" />
+                  )}
                   <span className={cn(
-                    "truncate text-sm font-semibold",
-                    option.user_voted ? "text-[#8decff]" : "text-white/90"
+                    "truncate text-[13px] font-medium transition-colors",
+                    option.user_voted ? "text-white" : "text-white/80"
                   )}>
                     {option.text}
                   </span>
-                  {option.user_voted && (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#8decff]" />
-                  )}
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   {option.users_voted && option.users_voted.length > 0 && (

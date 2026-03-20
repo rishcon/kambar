@@ -1,15 +1,5 @@
 import { useState, useCallback, useEffect, type CSSProperties } from "react";
-import {
-  Settings,
-  Mic,
-  Headphones,
-  LogOut,
-  MessageSquare,
-  Loader2,
-  Hash,
-  Radio,
-  Users,
-} from "lucide-react";
+import { Settings, Mic, Headphones, LogOut, MessageSquare, Loader2, Hash, Radio, Users } from "lucide-react";
 import { toast } from "sonner";
 import { roomsApi } from "@/api/messages";
 import { friendsApi } from "@/api/friends";
@@ -41,10 +31,7 @@ const STATUS_LABEL: Record<string, string> = {
   offline: "Не в сети",
 };
 
-const GRADIENTS = [
-  "g-grad-0", "g-grad-1", "g-grad-2", "g-grad-3",
-  "g-grad-4", "g-grad-5", "g-grad-6", "g-grad-7",
-];
+const GRADIENTS = ["g-grad-0", "g-grad-1", "g-grad-2", "g-grad-3", "g-grad-4", "g-grad-5", "g-grad-6", "g-grad-7"];
 
 function getGradient(id: string) {
   const n = id.charCodeAt(0) + id.charCodeAt(id.length - 1);
@@ -66,6 +53,7 @@ export function ChannelPanel() {
     mentionCounts,
     setDmGroups,
     userStatuses,
+    setDesktopPanelOpen,
   } = useChatStore();
   const { user, logout } = useAuthStore();
   const [showUserModal, setShowUserModal] = useState(false);
@@ -92,9 +80,9 @@ export function ChannelPanel() {
       const arr = Array.isArray(list) ? list : [];
       setDms(arr);
       setDmGroups(arr);
-    } catch (e) {
+    } catch (error) {
       setDms([]);
-      const errMsg = getApiError(e);
+      const errMsg = getApiError(error);
       toast.error(errMsg === "Неизвестная ошибка" ? "Не удалось загрузить сообщения" : errMsg);
     } finally {
       setLoadingDms(false);
@@ -117,7 +105,7 @@ export function ChannelPanel() {
     return () => {
       unsub();
     };
-  }, [addListener, refreshDMs, refreshRequestsCount, navTab]);
+  }, [addListener, navTab, refreshDMs, refreshRequestsCount]);
 
   useEffect(() => {
     refreshDMs();
@@ -127,13 +115,15 @@ export function ChannelPanel() {
     if (navTab === "dms") refreshDMs();
   }, [navTab, refreshDMs]);
 
-  const activeGroup = groups.find((g) => g.id === activeGroupId);
+  const activeGroup = groups.find((item) => item.id === activeGroupId);
   const heroTitle = activeGroup?.name ?? (navTab === "dms" ? "Личные сообщения" : "Группы");
-  const heroEyebrow = activeGroup ? (activeGroup.is_dm ? "Диалог" : "Текущая группа") : (navTab === "dms" ? "Сообщения" : "Навигация");
+  const heroEyebrow = activeGroup
+    ? activeGroup.is_dm ? "Диалог" : "Текущий раздел"
+    : navTab === "dms" ? "Сообщения" : "Навигация";
 
   const handleGroupSelect = useCallback(async (group: Group) => {
     if (group.id === activeGroupId) return;
-    if (!groups.find((g) => g.id === group.id)) addGroup(group);
+    if (!groups.find((item) => item.id === group.id)) addGroup(group);
     clearUnread(group.id);
     setLoadingGroup(group.id);
     setActiveGroup(group.id);
@@ -142,76 +132,80 @@ export function ChannelPanel() {
       const rooms = await roomsApi.getRooms(group.id);
       const list = Array.isArray(rooms) ? rooms : [];
       setRooms(group.id, list);
-      const first = list.find((r) => r.type !== "voice");
+      const first = list.find((room) => room.type !== "voice");
       if (first) setActiveRoom(first.id);
+      setDesktopPanelOpen(false);
     } catch {
       toast.error("Не удалось загрузить группу");
     } finally {
       setLoadingGroup(null);
     }
-  }, [activeGroupId, groups, addGroup, clearUnread, setActiveGroup, setActiveRoom, setRooms]);
+  }, [activeGroupId, addGroup, clearUnread, groups, setActiveGroup, setActiveRoom, setDesktopPanelOpen, setRooms]);
+
+  const groupItems = groups.filter((group) => !group.is_dm);
 
   return (
     <>
-      <section className="ch-panel ch-panel--steppe motion-panel-enter motion-panel-enter--delayed">
-        <div className="ch-panel__hero ch-panel__hero--steppe motion-rise" style={{ "--motion-index": 0 } as CSSProperties}>
-          <div className="ch-panel__hero-badge">{heroEyebrow}</div>
-          <div className="ch-panel__hero-row">
-            <div>
-              <h2 className="ch-panel__title">{heroTitle}</h2>
-            </div>
-            <button className="btn-icon" title="Настройки" onClick={() => setShowGroupSettings(true)}>
-              <Settings className="w-4 h-4" />
-            </button>
+      <section className="ch-panel ch-panel--steppe ref-panel motion-panel-enter motion-panel-enter--delayed">
+        <div className="ref-panel__header motion-rise" style={{ "--motion-index": 0 } as CSSProperties}>
+          <div>
+            <div className="ref-panel__eyebrow">{heroEyebrow}</div>
+            <h2 className="ref-panel__title">{heroTitle}</h2>
           </div>
+          <button type="button" className="ref-panel__settings" title="Настройки" onClick={() => setShowGroupSettings(true)}>
+            <Settings className="h-4 w-4" />
+          </button>
         </div>
 
-        <div className="ch-panel__body">
+        <div className="ref-panel__body">
           {navTab === "groups" && (
-            <div className="ch-panel__section motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
-              <div className="ch-section-label"><span>Текстовые каналы</span></div>
-              <div className="ch-panel__list scrollbar-hide">
-                {groups.filter((g) => !g.is_dm).length === 0 && (
-                  <div className="panel-empty-state">
-                    <div className="panel-empty-state__icon"><Users className="w-5 h-5" /></div>
+            <div className="ref-panel__section motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
+              <div className="ref-panel__section-label">Текстовые каналы</div>
+              <div className="ref-panel__list scrollbar-hide">
+                {groupItems.length === 0 && (
+                  <div className="ref-panel__empty">
+                    <div className="ref-panel__empty-icon"><Users className="h-5 w-5" /></div>
                     <p>Пока нет групп. Создайте первую и соберите людей в одном месте.</p>
                   </div>
                 )}
 
-                {groups.filter((g) => !g.is_dm).map((group, index) => {
+                {groupItems.map((group, index) => {
                   const isActive = activeGroupId === group.id;
                   const isLoading = loadingGroup === group.id;
                   const unread = unreadCounts[group.id] || 0;
                   const mention = (mentionCounts[group.id] || 0) > 0;
+
                   return (
                     <button
                       key={group.id}
+                      type="button"
                       onClick={() => handleGroupSelect(group)}
-                      className="channel-card motion-card-enter"
-                      data-active={isActive ? "true" : "false"}
+                      className={cn("ref-panel__item motion-card-enter", isActive && "is-active")}
                       style={{ "--motion-index": index } as CSSProperties}
                     >
-                      <div className={cn("channel-card__avatar", !group.icon_url ? getGradient(group.id) : "")}>
+                      <div className={cn("ref-panel__avatar", !group.icon_url ? getGradient(group.id) : "")}>
                         {isLoading ? (
-                          <Loader2 className="w-5 h-5 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : group.icon_url ? (
-                          <img src={group.icon_url} alt={group.name} className="w-full h-full object-cover" />
+                          <img src={group.icon_url} alt={group.name} className="h-full w-full object-cover" />
                         ) : (
                           group.name.slice(0, 2).toUpperCase()
                         )}
                       </div>
+
                       <div className="min-w-0 flex-1 text-left">
-                        <p className="channel-card__title">{group.name}</p>
-                        <p className="channel-card__meta">
+                        <p className="ref-panel__item-title">{group.name}</p>
+                        <p className="ref-panel__item-meta">
                           {group.member_count > 0 ? `${group.member_count} участников` : "Группа"}
                         </p>
                       </div>
+
                       <div className="flex items-center gap-2">
-                        {mention && !isActive && <span className="channel-card__mention">@</span>}
+                        {mention && !isActive && <span className="ref-panel__mention">@</span>}
                         {unread > 0 && !isActive ? (
-                          <span className="channel-card__badge">{unread > 99 ? "99+" : unread}</span>
+                          <span className="ref-panel__badge">{unread > 99 ? "99+" : unread}</span>
                         ) : (
-                          <span className="channel-card__dot" />
+                          <span className="ref-panel__dot" />
                         )}
                       </div>
                     </button>
@@ -222,32 +216,33 @@ export function ChannelPanel() {
           )}
 
           {navTab === "dms" && (
-            <div className="ch-panel__section motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
-              <div className="ch-section-label"><span>Личные сообщения</span></div>
+            <div className="ref-panel__section motion-rise" style={{ "--motion-index": 1 } as CSSProperties}>
+              <div className="ref-panel__section-label">Личные сообщения</div>
 
               <button
+                type="button"
                 onClick={() => setShowFriendsModal(true)}
-                className="friends-entry motion-card-enter"
+                className="ref-panel__item ref-panel__item--friends motion-card-enter"
                 style={{ "--motion-index": 0 } as CSSProperties}
               >
-                <div className="friends-entry__icon"><Users className="w-5 h-5" /></div>
+                <div className="ref-panel__friends-icon"><Users className="h-5 w-5" /></div>
                 <div className="min-w-0 flex-1 text-left">
-                  <p className="friends-entry__title">Друзья</p>
-                  <p className="friends-entry__meta">Запросы, контакты и быстрые диалоги</p>
+                  <p className="ref-panel__item-title">Друзья</p>
+                  <p className="ref-panel__item-meta">Запросы, контакты и быстрые диалоги</p>
                 </div>
-                {friendRequestsCount > 0 && <span className="channel-card__badge">{friendRequestsCount}</span>}
+                {friendRequestsCount > 0 && <span className="ref-panel__badge">{friendRequestsCount}</span>}
               </button>
 
-              <div className="ch-panel__list scrollbar-hide">
+              <div className="ref-panel__list scrollbar-hide">
                 {loadingDms && dms.length === 0 && (
                   <div className="flex items-center justify-center py-10">
-                    <Loader2 className="w-5 h-5 animate-spin text-white/40" />
+                    <Loader2 className="h-5 w-5 animate-spin text-white/40" />
                   </div>
                 )}
 
                 {!loadingDms && dms.length === 0 && (
-                  <div className="panel-empty-state">
-                    <div className="panel-empty-state__icon"><MessageSquare className="w-5 h-5" /></div>
+                  <div className="ref-panel__empty">
+                    <div className="ref-panel__empty-icon"><MessageSquare className="h-5 w-5" /></div>
                     <p>Диалогов пока нет. Начните личное сообщение из списка друзей.</p>
                   </div>
                 )}
@@ -259,25 +254,28 @@ export function ChannelPanel() {
                   const partnerId = dm.dm_partner?.id;
                   const partnerStatus = (partnerId ? userStatuses[partnerId] : null) ?? dm.dm_partner?.status ?? "offline";
                   const partnerDotColor = STATUS_BG[partnerStatus] ?? STATUS_BG.offline;
+
                   return (
                     <button
                       key={dm.id}
+                      type="button"
                       onClick={() => handleGroupSelect(dm)}
-                      className="channel-card motion-card-enter"
-                      data-active={isActive ? "true" : "false"}
+                      className={cn("ref-panel__item motion-card-enter", isActive && "is-active")}
                       style={{ "--motion-index": index + 1 } as CSSProperties}
                     >
                       <div className="relative flex-shrink-0">
                         <Avatar src={dm.icon_url} name={dm.name} size="md" />
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" style={{ background: partnerDotColor, borderColor: "#16243a" }} />
+                        <span className="ref-panel__status-dot" style={{ background: partnerDotColor }} />
                       </div>
+
                       <div className="min-w-0 flex-1 text-left">
-                        <p className="channel-card__title">{dm.name}</p>
-                        <p className="channel-card__meta">Нажмите, чтобы открыть</p>
+                        <p className="ref-panel__item-title">{dm.name}</p>
+                        <p className="ref-panel__item-meta">Нажмите, чтобы открыть</p>
                       </div>
+
                       <div className="flex items-center gap-2">
-                        {mention && !isActive && <span className="channel-card__mention">@</span>}
-                        {unread > 0 && !isActive ? <span className="channel-card__badge">{unread > 99 ? "99+" : unread}</span> : <span className="channel-card__dot" />}
+                        {mention && !isActive && <span className="ref-panel__mention">@</span>}
+                        {unread > 0 && !isActive ? <span className="ref-panel__badge">{unread > 99 ? "99+" : unread}</span> : <span className="ref-panel__dot" />}
                       </div>
                     </button>
                   );
@@ -287,11 +285,11 @@ export function ChannelPanel() {
           )}
         </div>
 
-        <div className="px-4 pb-3 motion-rise" style={{ "--motion-index": 2 } as CSSProperties}>
+        <div className="ref-panel__footer motion-rise" style={{ "--motion-index": 2 } as CSSProperties}>
           {activeGroup && (
-            <button onClick={() => setShowGroupSettings(true)} className="active-room-chip">
-              <span className="active-room-chip__icon">
-                {activeRoomId ? <Hash className="w-3.5 h-3.5" /> : <Radio className="w-3.5 h-3.5" />}
+            <button type="button" onClick={() => setShowGroupSettings(true)} className="ref-panel__room-chip">
+              <span className="ref-panel__room-icon">
+                {activeRoomId ? <Hash className="h-3.5 w-3.5" /> : <Radio className="h-3.5 w-3.5" />}
               </span>
               <span className="truncate">{activeGroup.name}</span>
             </button>
@@ -319,32 +317,32 @@ function UserPanel({
   onSettings: () => void;
   onLogout: () => void;
 }) {
-  const userStatuses = useChatStore((s) => s.userStatuses);
+  const userStatuses = useChatStore((state) => state.userStatuses);
   const resolvedStatus = user?.id ? (userStatuses[user.id] || user.status || "offline") : "offline";
   const statusColor = STATUS_BG[resolvedStatus] ?? "#7b6c62";
   const statusLabel = STATUS_LABEL[resolvedStatus] ?? "Не в сети";
 
   return (
-    <div className="user-panel motion-rise" style={{ "--motion-index": 3 } as CSSProperties}>
-      <button onClick={onSettings} className="user-panel__identity">
+    <div className="ref-panel-user motion-rise" style={{ "--motion-index": 3 } as CSSProperties}>
+      <button type="button" onClick={onSettings} className="ref-panel-user__identity">
         <div className="relative flex-shrink-0">
           <Avatar src={user?.avatar_url ?? null} name={user?.nickname ?? "?"} size="md" />
-          <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" style={{ background: statusColor, borderColor: "#16243a" }} />
+          <span className="ref-panel-user__status-dot" style={{ background: statusColor }} />
         </div>
         <div className="min-w-0 flex-1 text-left">
-          <p className="user-panel__name">{user?.nickname ?? "..."}</p>
-          <p className="user-panel__status" style={{ color: statusColor }}>{statusLabel}</p>
+          <p className="ref-panel-user__name">{user?.nickname ?? "..."}</p>
+          <p className="ref-panel-user__status" style={{ color: statusColor }}>{statusLabel}</p>
         </div>
       </button>
 
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {[
-          { icon: <Mic className="w-4 h-4" strokeWidth={1.7} />, title: "Микрофон", action: () => toast.info("Скоро") },
-          { icon: <Headphones className="w-4 h-4" strokeWidth={1.7} />, title: "Звук", action: () => toast.info("Скоро") },
-          { icon: <Settings className="w-4 h-4" strokeWidth={1.7} />, title: "Настройки", action: onSettings },
-          { icon: <LogOut className="w-4 h-4" strokeWidth={1.7} />, title: "Выйти", action: onLogout },
+          { icon: <Mic className="h-4 w-4" strokeWidth={1.7} />, title: "Микрофон", action: () => toast.info("Скоро") },
+          { icon: <Headphones className="h-4 w-4" strokeWidth={1.7} />, title: "Звук", action: () => toast.info("Скоро") },
+          { icon: <Settings className="h-4 w-4" strokeWidth={1.7} />, title: "Настройки", action: onSettings },
+          { icon: <LogOut className="h-4 w-4" strokeWidth={1.7} />, title: "Выйти", action: onLogout },
         ].map(({ icon, title, action }) => (
-          <button key={title} title={title} onClick={action} className="btn-icon">
+          <button key={title} type="button" title={title} onClick={action} className="ref-panel-user__action">
             {icon}
           </button>
         ))}

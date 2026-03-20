@@ -62,6 +62,8 @@ interface ChatState {
   // Mobile sidebar
   mobileSidebarOpen: boolean;
   setMobileSidebarOpen: (open: boolean) => void;
+  desktopPanelOpen: boolean;
+  setDesktopPanelOpen: (open: boolean) => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -79,9 +81,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
   unreadCounts: {},
   mentionCounts: {},
   mobileSidebarOpen: false,
+  desktopPanelOpen: true,
 
   setNavTab: (tab) => set({ navTab: tab }),
   setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
+  setDesktopPanelOpen: (open) => set({ desktopPanelOpen: open }),
   setActiveGroup: (groupId) => set({ activeGroupId: groupId }),
   setActiveRoom: (roomId) => set({ activeRoomId: roomId }),
 
