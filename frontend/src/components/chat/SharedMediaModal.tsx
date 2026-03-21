@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   Download,
@@ -227,23 +228,33 @@ export function SharedMediaModal({
                       <section key={monthLabel}>
                         <h3 className="px-1 pb-2 text-sm font-semibold capitalize text-white">{monthLabel}</h3>
                         <div className="space-y-1.5">
-                          {monthItems.map((item) => (
-                            <a
-                              key={item.id}
-                              href={item.attachment.url}
-                              target="_blank"
-                              rel="noreferrer noopener"
-                              className="flex items-center gap-3 rounded-[12px] bg-white/[0.03] px-3 py-2.5 transition-colors hover:bg-white/[0.05]"
-                            >
-                              <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-white/[0.06] text-white/76">
-                                <FileText className="h-4 w-4" />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-white/92">{item.attachment.filename}</p>
-                                <p className="truncate text-xs text-white/42">{format(new Date(item.createdAt), "dd.MM.yyyy HH:mm")}</p>
-                              </div>
-                            </a>
-                          ))}
+                          {monthItems.map((item) => {
+                            const isMedia = item.kind === "photo" || item.kind === "video";
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => isMedia ? setViewerItem(item) : window.open(item.attachment.url, "_blank")}
+                                className="flex w-full items-center gap-3 rounded-[12px] bg-white/[0.03] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.05]"
+                              >
+                                <div className="flex shrink-0 h-10 w-10 overflow-hidden items-center justify-center rounded-[12px] bg-white/[0.06] text-white/76">
+                                  {isMedia ? (
+                                    item.kind === "photo" ? (
+                                      <img src={item.attachment.url} alt="" className="h-full w-full object-cover" />
+                                    ) : (
+                                      <video src={item.attachment.url} className="h-full w-full object-cover" />
+                                    )
+                                  ) : (
+                                    <FileText className="h-4 w-4" />
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-sm font-medium text-white/92">{item.attachment.filename}</p>
+                                  <p className="truncate text-xs text-white/42">{format(new Date(item.createdAt), "dd.MM.yyyy HH:mm")}</p>
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
                       </section>
                     ))}
@@ -339,32 +350,42 @@ export function SharedMediaModal({
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                {visibleItems.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.attachment.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="flex items-center gap-3 rounded-[18px] border px-3 py-3 transition-colors hover:bg-white/5"
-                    style={{ borderColor: "rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)" }}
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-[rgba(129,140,248,0.14)] text-[var(--purple-light)]">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-white/92">{item.attachment.filename}</p>
-                      <p className="mt-1 text-xs text-white/46">
-                        {item.roomName} · {item.authorName} · {format(new Date(item.createdAt), "dd.MM.yyyy HH:mm")}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs font-medium text-white/72">
-                        {item.attachment.size_bytes ? formatFileSize(item.attachment.size_bytes) : "Файл"}
-                      </p>
-                      <p className="mt-1 text-[11px] text-white/38">{item.kind === "audio" ? "Аудио" : "Файл"}</p>
-                    </div>
-                  </a>
-                ))}
+                {visibleItems.map((item) => {
+                  const isMedia = item.kind === "photo" || item.kind === "video";
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => isMedia ? setViewerItem(item) : window.open(item.attachment.url, "_blank")}
+                      className="flex w-full items-center gap-3 rounded-[18px] border px-3 py-3 text-left transition-colors hover:bg-white/5"
+                      style={{ borderColor: "rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.03)" }}
+                    >
+                      <div className="flex shrink-0 h-12 w-12 overflow-hidden items-center justify-center rounded-[16px] bg-[rgba(129,140,248,0.14)] text-[var(--purple-light)]">
+                        {isMedia ? (
+                          item.kind === "photo" ? (
+                            <img src={item.attachment.url} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <video src={item.attachment.url} className="h-full w-full object-cover" />
+                          )
+                        ) : (
+                          <FileText className="h-5 w-5" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-white/92">{item.attachment.filename}</p>
+                        <p className="mt-1 text-xs text-white/46">
+                          {item.roomName} · {item.authorName} · {format(new Date(item.createdAt), "dd.MM.yyyy HH:mm")}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs font-medium text-white/72">
+                          {item.attachment.size_bytes ? formatFileSize(item.attachment.size_bytes) : "Файл"}
+                        </p>
+                        <p className="mt-1 text-[11px] text-white/38">{item.kind === "audio" ? "Аудио" : isMedia ? "Медиа" : "Файл"}</p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -392,7 +413,7 @@ function MediaViewer({ item, onClose }: { item: SharedAttachmentItem; onClose: (
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center bg-[rgba(4,6,12,0.86)] px-4 backdrop-blur-md"
       onClick={onClose}
@@ -434,6 +455,7 @@ function MediaViewer({ item, onClose }: { item: SharedAttachmentItem; onClose: (
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

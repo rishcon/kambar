@@ -155,72 +155,73 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
     <>
       <div
         className={cn(
-          "group relative flex gap-3 px-4 md:px-6",
-          showHeader ? "mt-6" : "mt-1",
-          isOwn ? "flex-row-reverse items-end" : "items-end",
+          "group relative flex items-start gap-4 px-4 py-0.5 md:px-6 transition-colors hover:bg-white/[0.04]",
+          showHeader ? "mt-4" : "mt-0"
         )}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
-        {!isOwn && (
-          <div className="w-10 flex-shrink-0 self-start mt-1">
-            {showHeader ? (
-              <button
-                className="message-avatar-shell cursor-pointer hover:opacity-80 transition-opacity"
-                onClick={handleAvatarClick}
-                type="button"
-              >
-                {message.author.avatar_url ? (
-                  <img src={message.author.avatar_url} alt="" className="w-full h-full object-cover rounded-[16px]" />
-                ) : (
-                  <span>{message.author.nickname.slice(0, 2).toUpperCase()}</span>
-                )}
-              </button>
-            ) : (
-              <span className="block w-10 text-center text-[10px] font-medium leading-10 text-white/25" style={{ opacity: hover ? 1 : 0, transition: "opacity 0.15s" }}>
-                {timeStr}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className={cn("flex flex-col min-w-0", isOwn ? "items-end" : "items-start")} style={{ maxWidth: "min(72%, 560px)" }}>
-          {showHeader && (
-            <div className={cn("mb-1.5 flex items-center gap-2 px-1", isOwn && "flex-row-reverse")}>
-              {!isOwn && (
-                <button
-                  type="button"
-                  className="text-[14px] font-bold text-white/95 hover:underline cursor-pointer bg-transparent border-none p-0"
-                  onClick={handleAvatarClick}
-                >
-                  {message.author.nickname}
-                </button>
+        <div className="w-[42px] shrink-0 self-start text-right pt-[2px]" style={{ visibility: showHeader || hover ? "visible" : "hidden" }}>
+          {showHeader ? (
+            <button
+              className="flex h-[42px] w-[42px] items-center justify-center overflow-hidden rounded-[8px] sm:rounded-full bg-white/5 text-sm font-bold text-white/80 transition-opacity hover:opacity-80 disabled:cursor-default"
+              onClick={handleAvatarClick}
+              type="button"
+            >
+              {message.author.avatar_url ? (
+                <img src={message.author.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span>{message.author.nickname.slice(0, 2).toUpperCase()}</span>
               )}
-              <span className="text-[11px] text-white/40 font-medium">{timeStr}</span>
+            </button>
+          ) : (
+            <span className="pr-1 text-[11px] font-medium text-white/30 truncate" style={{ opacity: hover ? 1 : 0, transition: "opacity 0.15s" }}>
+              {format(new Date(message.created_at), "HH:mm")}
+            </span>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col items-start pr-8">
+          {showHeader && (
+            <div className="mb-0.5 flex items-baseline gap-2">
+              <button
+                type="button"
+                className="cursor-pointer border-none bg-transparent p-0 text-[15.5px] font-medium text-[#F2F3F5] hover:underline"
+                onClick={handleAvatarClick}
+              >
+                {message.author.nickname}
+              </button>
+              <span className="text-[12px] font-medium text-[#949BA4]">{timeStr}</span>
             </div>
           )}
 
           {message.reply_to_id && (
-            <div className="message-replied-chip">
-              <Reply className="w-3 h-3 flex-shrink-0" />
-              <div className="message-replied-chip__body">
-                <span className="message-replied-chip__author">
-                  {repliedMessage?.author.nickname || "Сообщение"}
-                </span>
-                <span className="message-replied-chip__text">{repliedPreview}</span>
-              </div>
+            <div className="mb-0.5 mt-0 flex items-center gap-1.5 text-[13px] text-[#B5BAC1]">
+              <Reply className="h-4 w-4 shrink-0 text-[#4E5058] scale-x-[-1] ml-[-4px]" />
+              <img
+                src={repliedMessage?.author.avatar_url ?? ""}
+                className="h-[16px] w-[16px] rounded-full object-cover"
+                alt=""
+                style={{ display: repliedMessage?.author.avatar_url ? "block" : "none" }}
+              />
+              <span className="font-medium text-white/70 hover:underline cursor-pointer">
+                @{repliedMessage?.author.nickname || "Пользователь"}
+              </span>
+              <span className="truncate max-w-[400px] hover:text-white cursor-pointer select-none">
+                {repliedPreview}
+              </span>
             </div>
           )}
 
-          <div className={cn("message-bubble", isOwn ? "message-bubble--own" : "message-bubble--other")}>
+          <div className="w-full">
             {editing ? (
-              <div className="flex min-w-[220px] flex-col gap-2">
+              <div className="mt-1 flex w-full max-w-[600px] flex-col gap-2">
                 <textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
                   autoFocus
                   rows={3}
-                  className="resize-none rounded-2xl border border-white/15 bg-white/10 p-3 text-sm text-white outline-none"
+                  className="resize-none rounded-[8px] border-none bg-[#383A40] p-3 text-[15px] leading-[1.4] text-[#DBDCDD] outline-none focus:ring-1 focus:ring-white/10"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
@@ -230,19 +231,24 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
                   }}
                 />
                 <div className="flex justify-end gap-2">
-                  <button onClick={() => setEditing(false)} className="btn btn-secondary btn-sm">Отмена</button>
-                  <button onClick={handleEdit} className="btn btn-primary btn-sm">Сохранить</button>
+                  <button onClick={() => setEditing(false)} className="rounded-[4px] px-4 py-1.5 text-[14px] font-medium transition-colors hover:underline text-white">Отмена</button>
+                  <button onClick={handleEdit} className="rounded-[4px] bg-[#5865F2] px-4 py-1.5 text-[14px] font-medium text-white transition-colors hover:bg-[#4752C4]">Сохранить</button>
                 </div>
               </div>
             ) : message.content && isGifUrl(message.content) ? (
               <img
                 src={message.content}
                 alt="GIF"
-                className="block max-h-[220px] max-w-[280px] cursor-pointer rounded-2xl transition-opacity hover:opacity-90"
+                className="mt-1 block max-h-[300px] max-w-full cursor-pointer rounded-[8px] transition-opacity hover:opacity-90"
                 onClick={() => setLightboxImage({ src: message.content!, name: "GIF" })}
               />
             ) : (
-              shouldShowText && <p className="message-bubble__text">{renderMessageContent(message.content ?? "")}</p>
+              shouldShowText && (
+                <p className="whitespace-pre-wrap break-words text-[15.5px] font-[400] leading-[1.45] text-[#DBDEE1]">
+                  {renderMessageContent(message.content ?? "")}
+                  {message.is_edited && <span className="ml-1 text-[11px] text-white/30 hover:text-white/50 cursor-default" title="изменено">(изм.)</span>}
+                </p>
+              )
             )}
 
             {message.poll && (
@@ -252,27 +258,20 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
             {message.attachments.map((att) => (
               <Attachment key={att.id} attachment={att} onOpenImage={(src, name) => setLightboxImage({ src, name })} />
             ))}
-
-            <div className="message-bubble__meta">
-              {message.is_edited && <span>изм.</span>}
-              <span style={{ display: showHeader ? "none" : "inline-block" }}>{format(new Date(message.created_at), "HH:mm")}</span>
-            </div>
           </div>
 
           {message.reactions.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-1 flex flex-wrap gap-1.5">
               {message.reactions.map((r) => (
                 <button
                   key={r.emoji}
                   onClick={() => handleReaction(r.emoji)}
-                  className="rounded-full border px-2.5 py-1 text-xs font-semibold transition-all"
-                  style={{
-                    background: r.user_reacted ? "rgba(90, 219, 255, 0.16)" : "rgba(255,255,255,0.05)",
-                    borderColor: r.user_reacted ? "rgba(90, 219, 255, 0.22)" : "rgba(255,255,255,0.08)",
-                    color: r.user_reacted ? "#8de6ff" : "rgba(255,255,255,0.72)",
-                  }}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-[8px] border px-2 py-0.5 text-xs font-semibold transition-all hover:bg-white/10",
+                    r.user_reacted ? "border-[#5865F2] bg-[#5865F2]/20 text-[#DBDEE1]" : "border-white/5 bg-[#2B2D31] text-[#B5BAC1]"
+                  )}
                 >
-                  <span className="mr-1 text-[13px]">{r.emoji}</span>
+                  <span className="text-[14px]">{r.emoji}</span>
                   <span>{r.count}</span>
                 </button>
               ))}
@@ -281,10 +280,7 @@ export function MessageItem({ message, showHeader, onReply }: MessageItemProps) 
         </div>
 
         <div
-          className={cn(
-            "message-tools absolute top-0 flex items-center gap-1 rounded-2xl px-1.5 py-1",
-            isOwn ? "left-4 md:left-6" : "right-4 md:right-6",
-          )}
+          className="absolute -top-3 right-4 z-10 flex items-center gap-1 rounded-[4px] border border-white/5 bg-[#2B2D31] p-0.5 shadow-sm"
           style={{
             opacity: hover || showReactionPicker ? 1 : 0,
             pointerEvents: hover || showReactionPicker ? "auto" : "none",
@@ -392,8 +388,10 @@ function MiniAction({
       ref={buttonRef}
       onClick={onClick}
       title={title}
-      className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-[#1f2231]/90 text-white/70 backdrop-blur-md transition-all hover:-translate-y-px hover:text-white"
-      style={danger ? { color: "#ff8f97" } : undefined}
+      className={cn(
+        "flex h-8 w-8 items-center justify-center rounded-[4px] bg-transparent transition-colors",
+        danger ? "text-[#F23F42] hover:bg-[#F23F42] hover:text-white" : "text-[#B5BAC1] hover:bg-white/10 hover:text-[#DBDEE1]"
+      )}
     >
       {children}
     </button>

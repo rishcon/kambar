@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Hash, Users, Settings, Search, Phone, Video,
   X, Bell, BellOff, VolumeX, Volume2, Trash2, AlertTriangle, Paperclip,
@@ -341,7 +341,7 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
 /* ─────────────────────────────────────────────
    DM Info Modal
 ───────────────────────────────────────────── */
-function DmInfoModal({
+export function DmInfoModal({
   groupId,
   groupName,
   groupIcon,

@@ -82,3 +82,4 @@ class JoinGroupRequest(BaseModel):
 
 
 GroupMemberResponse.model_rebuild()
+GroupResponse.model_rebuild()

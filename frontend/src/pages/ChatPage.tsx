@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, type CSSProperties } from "react";
 import { Hash, Loader2, Crown, ShieldCheck, User, MoreHorizontal, Plus, FileText, X } from "lucide-react";
 import { SharedMediaModal } from "@/components/chat/SharedMediaModal";
 import { ChatInfoModal } from "@/components/chat/ChatInfoModal";
+import { GroupSettingsModal } from "@/components/layout/GroupSettingsModal";
+import { DmInfoModal } from "@/components/chat/ChatHeader";
 import { useChatStore } from "@/store/chatStore";
 import { useAuthStore } from "@/store/authStore";
 import { groupsApi } from "@/api/groups";
@@ -77,6 +79,7 @@ export function ChatPage() {
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [showGroupInfoModal, setShowGroupInfoModal] = useState(false);
   const [showSharedMediaModal, setShowSharedMediaModal] = useState(false);
+  const [showGroupSettingsModal, setShowGroupSettingsModal] = useState(false);
   const [loadingMembers, setLoadingMembers] = useState(false);
 
   const activeGroup = groups.find((group) => group.id === activeGroupId);
@@ -202,19 +205,31 @@ export function ChatPage() {
   })();
 
   const participantCount = activeGroup?.member_count ?? members.length;
-  const spectatorCount = Math.max(0, activeGroup?.member_count ? Math.floor(activeGroup.member_count * 0.02) : 0);
   const messageCountLabel = `${roomMessages.length} ${pluralize(roomMessages.length, ["сообщение", "сообщения", "сообщений"])}`;
 
   return (
     <div className="chat-area chat-area--steppe" style={{ background: "transparent" }}>
       <div className="chat-reference-header">
-        <div className="min-w-0">
-          <p className="chat-reference-header__title">Чат</p>
-          <p className="chat-reference-header__meta">
-            {currentGroup.name}
-            {activeRoom ? ` · #${activeRoom.name}` : ""}
-          </p>
-        </div>
+        {currentGroup.is_dm ? (
+          <div 
+            className="min-w-0 flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
+            onClick={() => setShowGroupSettingsModal(true)}
+          >
+            <Avatar src={currentGroup.icon_url || currentGroup.dm_partner?.avatar_url} name={currentGroup.dm_partner?.nickname || currentGroup.dm_partner?.username || currentGroup.name} size="sm" />
+            <div className="min-w-0">
+              <p className="chat-reference-header__title truncate">{currentGroup.dm_partner?.nickname || currentGroup.dm_partner?.username || currentGroup.name}</p>
+              <p className="chat-reference-header__meta truncate" style={{ marginTop: 1 }}>Личные сообщения</p>
+            </div>
+          </div>
+        ) : (
+          <div className="min-w-0">
+            <p className="chat-reference-header__title">Чат</p>
+            <p className="chat-reference-header__meta truncate">
+              {currentGroup.name}
+              {activeRoom ? ` · #${activeRoom.name}` : ""}
+            </p>
+          </div>
+        )}
         <div className="chat-reference-header__actions">
           <button
             type="button"
@@ -224,14 +239,16 @@ export function ChatPage() {
             <Plus className="h-4 w-4" />
             <span>Сообщение</span>
           </button>
-          <button
-            type="button"
-            className="chat-reference-header__icon"
-            onClick={() => setShowMembers((value) => !value)}
-            title={showMembers ? "Скрыть детали" : "Показать детали"}
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </button>
+          {!currentGroup.is_dm && (
+            <button
+              type="button"
+              className="chat-reference-header__icon"
+              onClick={() => setShowMembers((value) => !value)}
+              title={showMembers ? "Скрыть детали" : "Показать детали"}
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             className="chat-reference-header__icon chat-reference-header__icon--danger"
@@ -342,14 +359,11 @@ export function ChatPage() {
           />
         </div>
 
-        {showMembers && (
+        {showMembers && !currentGroup.is_dm && (
           <div className="member-panel chat-reference-sidebar animate-slide-up motion-panel-enter motion-panel-enter--right flex-shrink-0 flex flex-col overflow-y-auto">
             <div className="chat-reference-card chat-reference-card--compact">
               <div className="flex items-center justify-between gap-3">
                 <span className="chat-reference-card__title">Детали группы</span>
-                <button type="button" className="chat-reference-card__icon-btn" title="Дополнительно">
-                  <MoreHorizontal className="w-4 h-4" style={{ color: "var(--t3)" }} />
-                </button>
               </div>
 
               <div className="mt-4 flex items-center gap-3">
@@ -371,10 +385,6 @@ export function ChatPage() {
                 <div>
                   <p className="chat-reference-card__label">Участники</p>
                   <p className="chat-reference-card__value">{participantCount}</p>
-                </div>
-                <div>
-                  <p className="chat-reference-card__label">Наблюдатели</p>
-                  <p className="chat-reference-card__value chat-reference-card__value--muted">{spectatorCount}</p>
                 </div>
               </div>
 
@@ -470,7 +480,7 @@ export function ChatPage() {
               group={activeGroup}
               roomTargets={mediaRoomTargets}
               onOpenMedia={() => { setShowGroupInfoModal(false); setShowSharedMediaModal(true); }}
-              onOpenSettings={() => setShowGroupInfoModal(false)}
+              onOpenSettings={() => { setShowGroupInfoModal(false); setShowGroupSettingsModal(true); }}
               leaveLabel="Покинуть"
             />
             <SharedMediaModal
@@ -480,6 +490,33 @@ export function ChatPage() {
               roomTargets={mediaRoomTargets}
               onBack={() => { setShowSharedMediaModal(false); setShowGroupInfoModal(true); }}
             />
+            {currentGroup.is_dm ? (
+              showGroupSettingsModal && (
+                <DmInfoModal
+                  groupId={currentGroup.id}
+                  groupName={currentGroup.dm_partner?.nickname || currentGroup.dm_partner?.username || currentGroup.name}
+                  groupIcon={currentGroup.icon_url || currentGroup.dm_partner?.avatar_url || null}
+                  partnerStatus={(currentGroup.dm_partner?.id ? userStatuses[currentGroup.dm_partner.id] : null) ?? currentGroup.dm_partner?.status ?? "offline"}
+                  onClose={() => setShowGroupSettingsModal(false)}
+                  onDeleted={() => {
+                    setShowGroupSettingsModal(false);
+                    useChatStore.getState().removeGroup(currentGroup.id);
+                    useChatStore.getState().setActiveGroup(null);
+                    useChatStore.getState().setActiveRoom(null);
+                  }}
+                  onOpenMedia={() => {
+                    setShowGroupSettingsModal(false);
+                    setShowSharedMediaModal(true);
+                  }}
+                />
+              )
+            ) : (
+              <GroupSettingsModal
+                open={showGroupSettingsModal}
+                onClose={() => setShowGroupSettingsModal(false)}
+                group={activeGroup}
+              />
+            )}
           </>
         )}
       </div>
