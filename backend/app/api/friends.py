@@ -143,6 +143,7 @@ async def list_user_friends(
     return friends
 
 
+@router.post("/request")
 async def send_request(
     body: SendRequestBody,
     current_user: User = Depends(get_current_user),

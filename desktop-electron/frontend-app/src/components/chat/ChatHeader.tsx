@@ -16,6 +16,7 @@ import type { UserStatus } from "@/types/models";
 import { OngoingCallBanner } from "@/components/call/OngoingCallBanner";
 import { useGroupCall, useGroupCallPresence } from "@/hooks/useGroupCall";
 import { useGroupCallStore } from "@/store/groupCallStore";
+import { useCall } from "@/hooks/useCall";
 
 interface ChatHeaderProps {
   showMembers: boolean;
@@ -40,7 +41,8 @@ const STATUS_LABEL: Record<string, string> = {
 export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
   const { activeGroupId, activeRoomId, groups, rooms, removeGroup, setActiveGroup, setActiveRoom, userStatuses } = useChatStore();
   const { user } = useAuthStore();
-  const { joinGroupCall, leaveGroupCall } = useGroupCall();
+  const { startCall } = useCall();
+  const { joinGroupCall } = useGroupCall();
   const activeCallGroupId = useGroupCallStore((s) => s.groupId);
   const ongoingCallsByGroup = useGroupCallStore((s) => s.ongoingCallsByGroup);
   const [showInfo, setShowInfo] = useState(false);
@@ -72,6 +74,33 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
   const resolvedPartnerStatus: UserStatus = (partnerId && userStatuses[partnerId])
     ? (userStatuses[partnerId] as UserStatus)
     : partnerStatus;
+
+  const closeCurrentChat = useCallback(() => {
+    setActiveGroup(null);
+    setActiveRoom(null);
+  }, [setActiveGroup, setActiveRoom]);
+
+  const handleDmCall = useCallback(() => {
+    if (!activeGroupId || !partnerId) {
+      toast.error("Собеседник ещё не определён");
+      return;
+    }
+    startCall(
+      {
+        userId: partnerId,
+        username: activeGroup?.name || "Unknown",
+        avatarUrl: activeGroup?.icon_url ?? undefined,
+      },
+      activeGroupId,
+    );
+  }, [activeGroup?.icon_url, activeGroup?.name, activeGroupId, partnerId, startCall]);
+
+  const handleGroupCall = useCallback(() => {
+    if (!activeGroupId || !activeGroup) return;
+    const voiceRoom = groupRooms.find((room) => room.type === "voice");
+    const label = voiceRoom ? `${activeGroup.name} · ${voiceRoom.name}` : activeGroup.name;
+    joinGroupCall(activeGroupId, label);
+  }, [activeGroup, activeGroupId, groupRooms, joinGroupCall]);
 
   useEffect(() => {
     if (!isDm || !activeGroupId || !user) return;
@@ -118,14 +147,17 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
           </div>
 
           <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+            <HBtn onClick={handleDmCall} title="Позвонить">
+              <Phone className="w-[17px] h-[17px]" />
+            </HBtn>
             <HBtn onClick={() => toast.info("Поиск — скоро")} title="Поиск">
               <Search className="w-[17px] h-[17px]" />
             </HBtn>
-            <HBtn onClick={() => setShowDmInfo(true)} title="Участники">
-              <Users className="w-[17px] h-[17px]" />
-            </HBtn>
             <HBtn onClick={() => setShowDmInfo(true)} title="Настройки">
               <Settings className="w-[17px] h-[17px]" />
+            </HBtn>
+            <HBtn onClick={closeCurrentChat} title="Закрыть чат">
+              <X className="w-[17px] h-[17px]" />
             </HBtn>
           </div>
         </div>
@@ -235,6 +267,9 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
           </button>
 
           <div className="flex items-center gap-0.5">
+            <HBtn onClick={handleGroupCall} title="Групповой звонок">
+              <Phone className="w-[17px] h-[17px]" />
+            </HBtn>
             <HBtn onClick={() => toast.info("Поиск — скоро")} title="Поиск">
               <Search className="w-[17px] h-[17px]" />
             </HBtn>
@@ -243,6 +278,9 @@ export function ChatHeader({ showMembers, onToggleMembers }: ChatHeaderProps) {
             </HBtn>
             <HBtn onClick={() => setShowSettings(true)} title="Настройки">
               <Settings className="w-[17px] h-[17px]" />
+            </HBtn>
+            <HBtn onClick={closeCurrentChat} title="Закрыть чат">
+              <X className="w-[17px] h-[17px]" />
             </HBtn>
           </div>
         </div>

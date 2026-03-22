@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, type CSSProperties } from "react";
-import { Hash, Loader2, Crown, ShieldCheck, User, MoreHorizontal, Plus, FileText, X } from "lucide-react";
+import { useState, useEffect, useMemo, useCallback, type CSSProperties } from "react";
+import { Hash, Loader2, Crown, ShieldCheck, User, MoreHorizontal, FileText, X, Phone } from "lucide-react";
 import { SharedMediaModal } from "@/components/chat/SharedMediaModal";
 import { ChatInfoModal } from "@/components/chat/ChatInfoModal";
 import { GroupSettingsModal } from "@/components/layout/GroupSettingsModal";
@@ -72,7 +72,7 @@ export function ChatPage() {
     isScreenSharing: isGroupScreenSharing,
     showIncomingBanner: showGroupIncomingBanner,
   } = useGroupCallStore();
-  const { acceptIncoming, rejectCall, hangUp } = useCall();
+  const { startCall, acceptIncoming, rejectCall, hangUp } = useCall();
   const { joinGroupCall, leaveGroupCall, toggleMute, startScreenShare, stopScreenShare } = useGroupCall();
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [showMembers, setShowMembers] = useState(true);
@@ -115,6 +115,28 @@ export function ChatPage() {
     setReplyTo(null);
     setShowMembers(false);
   };
+
+  const handleHeaderCall = useCallback(() => {
+    if (!activeGroupId || !activeGroup) return;
+
+    if (activeGroup.is_dm) {
+      const partner = activeGroup.dm_partner;
+      if (!partner) return;
+      startCall(
+        {
+          userId: partner.id,
+          username: partner.nickname || partner.username,
+          avatarUrl: partner.avatar_url ?? undefined,
+        },
+        activeGroupId,
+      );
+      return;
+    }
+
+    const voiceRoom = groupRooms.find((room) => room.type === "voice");
+    const label = voiceRoom ? `${activeGroup.name} · ${voiceRoom.name}` : activeGroup.name;
+    joinGroupCall(activeGroupId, label);
+  }, [activeGroup, activeGroupId, groupRooms, joinGroupCall, startCall]);
 
   const formatDuration = (startedAt: number | null) => {
     if (!startedAt) return "";
@@ -233,11 +255,11 @@ export function ChatPage() {
         <div className="chat-reference-header__actions">
           <button
             type="button"
-            className="chat-reference-header__button"
-            onClick={() => (currentGroup.is_dm ? setShowSharedMediaModal(true) : setShowGroupInfoModal(true))}
+            className="chat-reference-header__icon"
+            onClick={handleHeaderCall}
+            title={currentGroup.is_dm ? "Позвонить" : "Групповой звонок"}
           >
-            <Plus className="h-4 w-4" />
-            <span>Сообщение</span>
+            <Phone className="h-4 w-4" />
           </button>
           {!currentGroup.is_dm && (
             <button
