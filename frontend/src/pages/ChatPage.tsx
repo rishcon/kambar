@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, type CSSProperties } from "react";
-import { Hash, Loader2, Crown, ShieldCheck, User, MoreHorizontal, FileText, X, Phone } from "lucide-react";
+import { Hash, Loader2, Crown, ShieldCheck, User, MoreHorizontal, FileText, X, Phone, Plus } from "lucide-react";
 import { SharedMediaModal } from "@/components/chat/SharedMediaModal";
 import { ChatInfoModal } from "@/components/chat/ChatInfoModal";
 import { GroupSettingsModal } from "@/components/layout/GroupSettingsModal";
@@ -10,7 +10,7 @@ import { groupsApi } from "@/api/groups";
 import { MessageList } from "@/components/chat/MessageList";
 import { MessageInput } from "@/components/chat/MessageInput";
 import { Avatar } from "@/components/user/Avatar";
-import type { Message, GroupMember } from "@/types/models";
+import type { Message, GroupMember, UserStatus } from "@/types/models";
 import { useCallStore } from "@/store/callStore";
 import { useGroupCallStore } from "@/store/groupCallStore";
 import { useCall } from "@/hooks/useCall";
@@ -518,7 +518,7 @@ export function ChatPage() {
                   groupId={currentGroup.id}
                   groupName={currentGroup.dm_partner?.nickname || currentGroup.dm_partner?.username || currentGroup.name}
                   groupIcon={currentGroup.icon_url || currentGroup.dm_partner?.avatar_url || null}
-                  partnerStatus={(currentGroup.dm_partner?.id ? userStatuses[currentGroup.dm_partner.id] : null) ?? currentGroup.dm_partner?.status ?? "offline"}
+                  partnerStatus={((currentGroup.dm_partner?.id ? userStatuses[currentGroup.dm_partner.id] : null) ?? currentGroup.dm_partner?.status ?? "offline") as UserStatus}
                   onClose={() => setShowGroupSettingsModal(false)}
                   onDeleted={() => {
                     setShowGroupSettingsModal(false);
