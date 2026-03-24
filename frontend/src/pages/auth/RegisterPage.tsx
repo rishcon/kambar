@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Mail, Lock, User, AtSign, X } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { useAuthStore } from "@/store/authStore";
 import { getApiError } from "@/api/client";
-import { AuthShell } from "@/components/auth/AuthShell";
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -40,82 +39,113 @@ export function RegisterPage() {
     form.password.length >= 8;
 
   return (
-    <AuthShell
-      title="Создать аккаунт"
-      description="Заполните несколько полей и получите новое пространство для переписки, звонков и групп."
-      cardClassName="auth-shell__card--wide"
-    >
-      <form onSubmit={handleSubmit} className="auth-steppe-form">
-        <div className="auth-kambar-form-grid">
-          <div className="auth-kambar-field">
-            <label>Логин</label>
-            <input
-              className="auth-kambar-input"
-              placeholder="username"
-              value={form.username}
-              onChange={update("username")}
-              autoFocus
-            />
-          </div>
+    <div className="af-root">
+      {/* Animated background */}
+      <div className="af-bg" aria-hidden="true">
+        <img
+          className="af-bg__img"
+          src="/auth/login-steppe.gif"
+          alt=""
+          onError={(e) => { e.currentTarget.style.display = "none"; }}
+        />
+        <div className="af-bg__overlay" />
+      </div>
 
-          <div className="auth-kambar-field">
-            <label>Имя</label>
-            <input
-              className="auth-kambar-input"
-              placeholder="Как вас звать?"
-              value={form.nickname}
-              onChange={update("nickname")}
-            />
-          </div>
+      {/* Logo top-left */}
+      <Link to="/" className="af-logo">
+        <div className="af-logo__icon">
+          <span className="af-logo__letter">K</span>
         </div>
+        <span className="af-logo__name">Kambar</span>
+      </Link>
 
-        <div className="auth-kambar-field">
-          <label>Email</label>
-          <input
-            type="email"
-            className="auth-kambar-input"
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={update("email")}
-          />
-        </div>
+      {/* Centered card */}
+      <div className="af-center">
+        <section className="af-card animate-scale-in">
+          {/* Close / back to login */}
+          <Link to="/login" className="af-card__close" title="Назад" aria-label="Назад ко входу">
+            <X className="h-4 w-4" />
+          </Link>
 
-        <div className="auth-kambar-field">
-          <label>Пароль</label>
-          <div className="auth-kambar-password-wrap">
-            <input
-              type={showPw ? "text" : "password"}
-              className="auth-kambar-input auth-kambar-input--password"
-              placeholder="Минимум 8 символов"
-              value={form.password}
-              onChange={update("password")}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="auth-kambar-password-toggle"
-              title={showPw ? "Скрыть пароль" : "Показать пароль"}
-            >
-              {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          <h2 className="af-card__title">Регистрация</h2>
+
+          <form onSubmit={handleSubmit} className="af-form">
+            {/* Username + Nickname row */}
+            <div className="af-form-grid">
+              <div className="af-input-wrap">
+                <input
+                  className="af-input"
+                  placeholder="Логин"
+                  value={form.username}
+                  onChange={update("username")}
+                  autoFocus
+                  autoComplete="username"
+                />
+                <User className="af-input-icon" />
+              </div>
+
+              <div className="af-input-wrap">
+                <input
+                  className="af-input"
+                  placeholder="Имя"
+                  value={form.nickname}
+                  onChange={update("nickname")}
+                  autoComplete="name"
+                />
+                <AtSign className="af-input-icon" />
+              </div>
+            </div>
+
+            {/* Email */}
+            <div className="af-input-wrap">
+              <input
+                type="email"
+                className="af-input"
+                placeholder="Email"
+                value={form.email}
+                onChange={update("email")}
+                autoComplete="email"
+              />
+              <Mail className="af-input-icon" />
+            </div>
+
+            {/* Password */}
+            <div className="af-input-wrap">
+              <input
+                type={showPw ? "text" : "password"}
+                className="af-input"
+                placeholder="Пароль (мин. 8 символов)"
+                value={form.password}
+                onChange={update("password")}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                className="af-pw-toggle"
+                title={showPw ? "Скрыть пароль" : "Показать пароль"}
+              >
+                {showPw ? <EyeOff className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+              </button>
+            </div>
+
+            {error && (
+              <div className="af-error">
+                <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button type="submit" disabled={!valid || loading} className="af-submit">
+              {loading ? "Создаём аккаунт..." : "Зарегистрироваться"}
             </button>
-          </div>
-        </div>
 
-        {error && (
-          <div className="auth-kambar-error">
-            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-            <p>{error}</p>
-          </div>
-        )}
-
-        <button type="submit" disabled={!valid || loading} className="auth-kambar-submit">
-          {loading ? "Создаём аккаунт..." : "Продолжить"}
-        </button>
-
-        <p className="auth-kambar-switch">
-          Уже есть аккаунт? <Link to="/login">Войти</Link>
-        </p>
-      </form>
-    </AuthShell>
+            <p className="af-switch">
+              Уже есть аккаунт? <Link to="/login">Войти</Link>
+            </p>
+          </form>
+        </section>
+      </div>
+    </div>
   );
 }

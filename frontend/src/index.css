@@ -5606,6 +5606,333 @@ input::placeholder {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   FOREST AUTH  (af-*)  —  full-screen GIF bg + glass card
+═══════════════════════════════════════════════════════════════ */
+
+.af-root {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Background ── */
+.af-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.af-bg__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.70) saturate(0.85);
+}
+
+.af-bg__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(10, 18, 40, 0.35) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(5, 10, 22, 0.20) 0%, rgba(5, 10, 22, 0.45) 100%);
+}
+
+/* ── Logo top-left ── */
+.af-logo {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.af-logo__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(137, 150, 255, 0.32), rgba(86, 228, 255, 0.22));
+  border: 1px solid rgba(137, 150, 255, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
+}
+
+.af-logo__letter {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+
+.af-logo__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.50);
+}
+
+/* ── Center stage ── */
+.af-center {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+/* ── Glass card ── */
+.af-card {
+  position: relative;
+  width: min(100%, 520px);
+  padding: 40px 36px 34px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Close / back button */
+.af-card__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: rgba(255, 255, 255, 0.80);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.af-card__close:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+/* Title */
+.af-card__title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 28px;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.40);
+}
+
+/* ── Form ── */
+.af-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.af-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Input wrapper */
+.af-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Underline-style input matching screenshot */
+.af-input {
+  width: 100%;
+  height: 46px;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.40);
+  border-radius: 0;
+  color: #fff;
+  font-size: 15px;
+  padding: 0 36px 0 0;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.af-input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.af-input:focus {
+  border-bottom-color: rgba(255, 255, 255, 0.85);
+}
+
+/* Right-side icon */
+.af-input-icon {
+  position: absolute;
+  right: 6px;
+  width: 17px;
+  height: 17px;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* Password toggle button */
+.af-pw-toggle {
+  position: absolute;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.af-pw-toggle:hover {
+  color: rgba(255, 255, 255, 0.90);
+}
+
+/* Error */
+.af-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 90, 100, 0.18);
+  border: 1px solid rgba(255, 100, 110, 0.30);
+  color: #ffbfc4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Submit button */
+.af-submit {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 8px;
+  background: #1a1b22;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  margin-top: 2px;
+  transition: background 0.16s ease, transform 0.12s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
+}
+
+.af-submit:hover:not(:disabled) {
+  background: #252733;
+  transform: translateY(-1px);
+}
+
+.af-submit:disabled {
+  opacity: 0.50;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Switch link */
+.af-switch {
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.60);
+  margin-top: 2px;
+}
+
+.af-switch a {
+  color: rgba(255, 255, 255, 0.90);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.af-switch a:hover {
+  text-decoration: underline;
+}
+
+/* Remember me + Forgot password row */
+.af-login-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: -4px;
+}
+
+.af-remember {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  user-select: none;
+}
+
+.af-remember__check {
+  width: 15px;
+  height: 15px;
+  accent-color: rgba(137, 150, 255, 0.90);
+  cursor: pointer;
+}
+
+.af-forgot {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+
+.af-forgot:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .af-card {
+    padding: 32px 22px 26px;
+    border-radius: 22px;
+  }
+
+  .af-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .af-logo {
+    top: 16px;
+    left: 18px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
    NIGHT SKY AMBIENT  —  stars, moon, milky way, aurora, meteors
 ═══════════════════════════════════════════════════════════════ */
 
